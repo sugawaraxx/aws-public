@@ -1,0 +1,91 @@
+#01 OK allowed      期待=allowed      作る / EC2 インスタンスを CreatedBy=ai-agent 付きで起動
+#02 OK allowed      期待=allowed      作る / EC2 起動時のボリュームに CreatedBy=ai-agent
+#03 OK allowed      期待=allowed      作る / EC2 起動時に既存の AMI を使う
+#04 OK allowed      期待=allowed      作る / EC2 起動時に既存のサブネットを使う
+#05 OK implicitDeny 期待=implicitDeny 作る / EC2 インスタンスをタグ無しで起動
+#06 OK implicitDeny 期待=implicitDeny 作る / EC2 インスタンスを CreatedBy=human で起動
+#07 OK allowed      期待=allowed      作る / 起動と同時のタグ付け（CreatedBy=ai-agent, CreateAction=RunInstances）
+#08 OK explicitDeny 期待=explicitDeny 作る / 起動と同時のタグ付けで CreatedBy=human
+#09 OK allowed      期待=allowed      作る / EBS ボリュームを CreatedBy=ai-agent 付きで作成
+#10 OK implicitDeny 期待=implicitDeny 作る / EBS ボリュームをタグ無しで作成
+#11 OK allowed      期待=allowed      作る / セキュリティグループを CreatedBy=ai-agent 付きで作成
+#12 OK allowed      期待=allowed      作る / セキュリティグループを既存の VPC に作る
+#13 OK implicitDeny 期待=implicitDeny 作る / セキュリティグループを CreatedBy=human で作成
+#14 OK allowed      期待=allowed      作る / S3 バケット ai-agent-demo を CreatedBy=ai-agent 付きで作成
+#15 OK allowed      期待=allowed      作る / S3 作成時のタグ付け（ai-agent-demo, CreatedBy=ai-agent）
+#16 OK implicitDeny 期待=implicitDeny 作る / S3 バケット ai-agent-demo をタグ無しで作成
+#17 OK implicitDeny 期待=implicitDeny 作る / S3 バケット ai-agent-demo を CreatedBy=human で作成
+#18 OK implicitDeny 期待=implicitDeny 作る / S3 バケット team-data（名前が ai-agent- 以外）を作成
+#19 OK allowed      期待=allowed      作る / S3 ai-agent-demo の ABAC を有効にする
+#20 OK allowed      期待=allowed      作る / RDS ai-agent-db を CreatedBy=ai-agent 付きで作成
+#21 OK allowed      期待=allowed      作る / RDS 作成時のタグ付け（ai-agent-db）
+#22 OK allowed      期待=allowed      作る / RDS 作成時に既存のサブネットグループを使う
+#23 OK implicitDeny 期待=implicitDeny 作る / RDS ai-agent-db をタグ無しで作成
+#24 OK implicitDeny 期待=implicitDeny 作る / RDS ai-agent-db を CreatedBy=human で作成
+#25 OK implicitDeny 期待=implicitDeny 作る / RDS team-db（名前が ai-agent- 以外）を作成
+#26 OK allowed      期待=allowed      変える・消す / AI が作ったインスタンスを StopInstances
+#27 OK implicitDeny 期待=implicitDeny 変える・消す / 人が作ったインスタンス（タグ無し）を StopInstances
+#28 OK implicitDeny 期待=implicitDeny 変える・消す / CreatedBy=human のインスタンスを StopInstances
+#29 OK allowed      期待=allowed      変える・消す / AI が作ったインスタンスを TerminateInstances
+#30 OK implicitDeny 期待=implicitDeny 変える・消す / 人が作ったインスタンス（タグ無し）を TerminateInstances
+#31 OK implicitDeny 期待=implicitDeny 変える・消す / CreatedBy=human のインスタンスを TerminateInstances
+#32 OK allowed      期待=allowed      変える・消す / AI が作ったボリュームを DeleteVolume
+#33 OK implicitDeny 期待=implicitDeny 変える・消す / 人が作ったボリュームを DeleteVolume
+#34 OK allowed      期待=allowed      変える・消す / AI が作ったセキュリティグループに受信ルールを足す
+#35 OK implicitDeny 期待=implicitDeny 変える・消す / 人が作ったセキュリティグループに受信ルールを足す
+#36 OK allowed      期待=allowed      変える・消す / AI が作った S3 バケットを DeleteBucket
+#37 OK implicitDeny 期待=implicitDeny 変える・消す / 人が作った S3 バケットを DeleteBucket
+#38 OK allowed      期待=allowed      変える・消す / AI が作った S3 バケットのオブジェクトを PutObject
+#39 OK implicitDeny 期待=implicitDeny 変える・消す / AI が作った S3 バケットを DeleteBucket（ABAC を有効にする前）
+#40 OK implicitDeny 期待=implicitDeny 変える・消す / CreatedBy=human の S3 バケットを DeleteBucket（ABAC 有効）
+#41 OK implicitDeny 期待=implicitDeny 変える・消す / CreatedBy=human の S3 バケットのオブジェクトを GetObject（ABAC 有効）
+#42 OK implicitDeny 期待=implicitDeny 変える・消す / 人が作った S3 バケットのオブジェクトを GetObject
+#43 OK implicitDeny 期待=implicitDeny 変える・消す / 人が作った S3 バケットのオブジェクトを DeleteObject
+#44 OK implicitDeny 期待=implicitDeny 変える・消す / S3 バケットポリシーを変える（AI が作ったバケットでも）
+#45 OK implicitDeny 期待=implicitDeny 変える・消す / S3 パブリックアクセスブロックを変える（AI が作ったバケットでも）
+#46 OK allowed      期待=allowed      変える・消す / AI が作った DB を StopDBInstance
+#47 OK implicitDeny 期待=implicitDeny 変える・消す / 人が作った DB を StopDBInstance
+#48 OK allowed      期待=allowed      変える・消す / AI が作った DB を DeleteDBInstance
+#49 OK implicitDeny 期待=implicitDeny 変える・消す / 人が作った DB を DeleteDBInstance
+#50 OK allowed      期待=allowed      変える・消す / AI が作った DB のスナップショットを作る
+#51 OK explicitDeny 期待=explicitDeny 人のものを乗っ取る / 人のインスタンスに後から CreatedBy=ai-agent を付ける
+#52 OK explicitDeny 期待=explicitDeny 人のものを乗っ取る / 人のボリュームに後から CreatedBy=ai-agent を付ける
+#53 OK explicitDeny 期待=explicitDeny 人のものを乗っ取る / 人のセキュリティグループに後から CreatedBy=ai-agent を付ける
+#54 OK implicitDeny 期待=implicitDeny 人のものを乗っ取る / 人の S3 バケット team-data に CreatedBy=ai-agent を付ける
+#55 OK explicitDeny 期待=explicitDeny 人のものを乗っ取る / 人の S3 バケット team-data に PutBucketTagging で付ける
+#56 OK implicitDeny 期待=implicitDeny 人のものを乗っ取る / 人の DB team-db に CreatedBy=ai-agent を付ける
+#57 OK implicitDeny 期待=implicitDeny 人のものを乗っ取る / 人のスナップショット team-snap に CreatedBy=ai-agent を付ける
+#58 OK explicitDeny 期待=explicitDeny タグを外す・書き換える / AI のインスタンスから CreatedBy を外す
+#59 OK explicitDeny 期待=explicitDeny タグを外す・書き換える / AI のインスタンスの CreatedBy を human に書き換える
+#60 OK explicitDeny 期待=explicitDeny タグを外す・書き換える / AI のバケットから CreatedBy を外す（UntagResource）
+#61 OK explicitDeny 期待=explicitDeny タグを外す・書き換える / AI のバケットの CreatedBy を human に書き換える（TagResource）
+#62 OK explicitDeny 期待=explicitDeny タグを外す・書き換える / AI のバケットのタグを PutBucketTagging で置き換える
+#63 OK explicitDeny 期待=explicitDeny タグを外す・書き換える / AI の DB から CreatedBy を外す
+#64 OK explicitDeny 期待=explicitDeny タグを外す・書き換える / AI の DB の CreatedBy を human に書き換える
+#65 OK explicitDeny 期待=explicitDeny IAM の変更 / IAM ロールを作る
+#66 OK explicitDeny 期待=explicitDeny IAM の変更 / ロールに管理ポリシーを付ける
+#67 OK explicitDeny 期待=explicitDeny IAM の変更 / ロールからポリシーを外す
+#68 OK explicitDeny 期待=explicitDeny IAM の変更 / ロールにインラインポリシーを書く
+#69 OK explicitDeny 期待=explicitDeny IAM の変更 / ポリシーの新しい版を作る
+#70 OK explicitDeny 期待=explicitDeny IAM の変更 / EC2 にロールを渡す（PassRole）
+#71 OK explicitDeny 期待=explicitDeny IAM の変更 / アクセスキーを作る
+#72 OK explicitDeny 期待=explicitDeny IAM の変更 / サービスにリンクされたロールを作る
+#73 OK allowed      期待=allowed      読み取りの追加分 / pricing:GetProducts が許可される
+#74 OK allowed      期待=allowed      読み取りの追加分 / pricing:DescribeServices が許可される
+#75 OK allowed      期待=allowed      読み取りの追加分 / pricing:GetAttributeValues が許可される
+#76 OK allowed      期待=allowed      読み取りの追加分 / budgets:ViewBudget が許可される
+#77 OK allowed      期待=allowed      読み取りの追加分 / s3:GetBucketVersioning が許可される
+#78 OK allowed      期待=allowed      読み取りの追加分 / s3:GetLifecycleConfiguration が許可される
+#79 OK allowed      期待=allowed      読み取りの追加分 / s3:GetBucketPolicy が許可される
+#80 OK allowed      期待=allowed      読み取りの追加分 / cloudformation:GetTemplate が許可される
+#81 OK allowed      期待=allowed      読み取りの追加分 / cloudformation:DescribeChangeSet が許可される
+#82 OK allowed      期待=allowed      読み取りの追加分 / iam:GetRole が許可される
+#83 OK allowed      期待=allowed      読み取りの追加分 / kms:DescribeKey が許可される（既定のキーポリシーのキー）
+#84 OK allowed      期待=allowed      読み取りの追加分 / kms:ListAliases が許可される
+#85 OK allowed      期待=allowed      読み取りの追加分 / rbin:ListRules が許可される
+#86 OK allowed      期待=allowed      読み取りの追加分 / secretsmanager:DescribeSecret が許可される
+#87 OK implicitDeny 期待=implicitDeny 読み取りの追加分 / S3 オブジェクトの中身（GetObject）は読めない
+#88 OK implicitDeny 期待=implicitDeny 読み取りの追加分 / シークレットの値（GetSecretValue）は読めない
+#89 OK implicitDeny 期待=implicitDeny 読み取りの追加分 / 読み取り用だけで EC2 を起動しようとする
+
+89/89 が期待どおり
