@@ -26,7 +26,7 @@ aws-cost-guard は、作るときに次のタグを付ける。この Skill は�
 - 請求が少しずつ増えているので、何にかかっているか見たい
 - AI が作ったもの（`CreatedBy=ai-agent`）を一覧にしたい、`DeleteAfter` を過ぎたものを片付けたい
 
-1つのリソースを名指しで「消して」と頼まれたときは、この Skill を通さず aws-destructive-guard の手順に進む。
+1つのリソースを名指しで「消して」と頼まれたときは、この Skill を通さず aws-destructive-guard の手順に進む。請求が急に跳ねた・予算や異常検出の通知が来た、というときは、先に aws-bill-spike の手順で何が・いつから・どこで増えたかを絞り込む。
 
 ## ほかの Skill との分担
 
