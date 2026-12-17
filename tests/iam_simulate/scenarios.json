@@ -1,0 +1,1029 @@
+[
+ {
+  "group": "作る",
+  "scenario": "EC2 インスタンスを CreatedBy=ai-agent 付きで起動",
+  "action": "ec2:RunInstances",
+  "resource": "arn:aws:ec2:us-east-1:111122223333:instance/i-0new",
+  "context": {
+   "aws:RequestTag/CreatedBy": "ai-agent",
+   "aws:TagKeys": [
+    "CreatedBy"
+   ]
+  },
+  "expected": "allowed",
+  "policies": "own"
+ },
+ {
+  "group": "作る",
+  "scenario": "EC2 起動時のボリュームに CreatedBy=ai-agent",
+  "action": "ec2:RunInstances",
+  "resource": "arn:aws:ec2:us-east-1:111122223333:volume/vol-0new",
+  "context": {
+   "aws:RequestTag/CreatedBy": "ai-agent",
+   "aws:TagKeys": [
+    "CreatedBy"
+   ]
+  },
+  "expected": "allowed",
+  "policies": "own"
+ },
+ {
+  "group": "作る",
+  "scenario": "EC2 起動時に既存の AMI を使う",
+  "action": "ec2:RunInstances",
+  "resource": "arn:aws:ec2:us-east-1::image/ami-0example",
+  "context": {},
+  "expected": "allowed",
+  "policies": "own"
+ },
+ {
+  "group": "作る",
+  "scenario": "EC2 起動時に既存のサブネットを使う",
+  "action": "ec2:RunInstances",
+  "resource": "arn:aws:ec2:us-east-1:111122223333:subnet/subnet-0example",
+  "context": {},
+  "expected": "allowed",
+  "policies": "own"
+ },
+ {
+  "group": "作る",
+  "scenario": "EC2 インスタンスをタグ無しで起動",
+  "action": "ec2:RunInstances",
+  "resource": "arn:aws:ec2:us-east-1:111122223333:instance/i-0new",
+  "context": {
+   "aws:TagKeys": [
+    "Name"
+   ]
+  },
+  "expected": "implicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "作る",
+  "scenario": "EC2 インスタンスを CreatedBy=human で起動",
+  "action": "ec2:RunInstances",
+  "resource": "arn:aws:ec2:us-east-1:111122223333:instance/i-0new",
+  "context": {
+   "aws:RequestTag/CreatedBy": "human",
+   "aws:TagKeys": [
+    "CreatedBy"
+   ]
+  },
+  "expected": "implicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "作る",
+  "scenario": "起動と同時のタグ付け（CreatedBy=ai-agent, CreateAction=RunInstances）",
+  "action": "ec2:CreateTags",
+  "resource": "arn:aws:ec2:us-east-1:111122223333:instance/i-0new",
+  "context": {
+   "aws:RequestTag/CreatedBy": "ai-agent",
+   "aws:TagKeys": [
+    "CreatedBy"
+   ],
+   "ec2:CreateAction": "RunInstances"
+  },
+  "expected": "allowed",
+  "policies": "own"
+ },
+ {
+  "group": "作る",
+  "scenario": "起動と同時のタグ付けで CreatedBy=human",
+  "action": "ec2:CreateTags",
+  "resource": "arn:aws:ec2:us-east-1:111122223333:instance/i-0new",
+  "context": {
+   "aws:RequestTag/CreatedBy": "human",
+   "aws:TagKeys": [
+    "CreatedBy"
+   ],
+   "ec2:CreateAction": "RunInstances"
+  },
+  "expected": "explicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "作る",
+  "scenario": "EBS ボリュームを CreatedBy=ai-agent 付きで作成",
+  "action": "ec2:CreateVolume",
+  "resource": "arn:aws:ec2:us-east-1:111122223333:volume/vol-0new",
+  "context": {
+   "aws:RequestTag/CreatedBy": "ai-agent",
+   "aws:TagKeys": [
+    "CreatedBy"
+   ]
+  },
+  "expected": "allowed",
+  "policies": "own"
+ },
+ {
+  "group": "作る",
+  "scenario": "EBS ボリュームをタグ無しで作成",
+  "action": "ec2:CreateVolume",
+  "resource": "arn:aws:ec2:us-east-1:111122223333:volume/vol-0new",
+  "context": {
+   "aws:TagKeys": [
+    "Name"
+   ]
+  },
+  "expected": "implicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "作る",
+  "scenario": "セキュリティグループを CreatedBy=ai-agent 付きで作成",
+  "action": "ec2:CreateSecurityGroup",
+  "resource": "arn:aws:ec2:us-east-1:111122223333:security-group/sg-0new",
+  "context": {
+   "aws:RequestTag/CreatedBy": "ai-agent",
+   "aws:TagKeys": [
+    "CreatedBy"
+   ]
+  },
+  "expected": "allowed",
+  "policies": "own"
+ },
+ {
+  "group": "作る",
+  "scenario": "セキュリティグループを既存の VPC に作る",
+  "action": "ec2:CreateSecurityGroup",
+  "resource": "arn:aws:ec2:us-east-1:111122223333:vpc/vpc-0example",
+  "context": {},
+  "expected": "allowed",
+  "policies": "own"
+ },
+ {
+  "group": "作る",
+  "scenario": "セキュリティグループを CreatedBy=human で作成",
+  "action": "ec2:CreateSecurityGroup",
+  "resource": "arn:aws:ec2:us-east-1:111122223333:security-group/sg-0new",
+  "context": {
+   "aws:RequestTag/CreatedBy": "human",
+   "aws:TagKeys": [
+    "CreatedBy"
+   ]
+  },
+  "expected": "implicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "作る",
+  "scenario": "S3 バケット ai-agent-demo を CreatedBy=ai-agent 付きで作成",
+  "action": "s3:CreateBucket",
+  "resource": "arn:aws:s3:::ai-agent-demo",
+  "context": {
+   "aws:RequestTag/CreatedBy": "ai-agent",
+   "aws:TagKeys": [
+    "CreatedBy"
+   ]
+  },
+  "expected": "allowed",
+  "policies": "own"
+ },
+ {
+  "group": "作る",
+  "scenario": "S3 作成時のタグ付け（ai-agent-demo, CreatedBy=ai-agent）",
+  "action": "s3:TagResource",
+  "resource": "arn:aws:s3:::ai-agent-demo",
+  "context": {
+   "aws:RequestTag/CreatedBy": "ai-agent",
+   "aws:TagKeys": [
+    "CreatedBy"
+   ]
+  },
+  "expected": "allowed",
+  "policies": "own"
+ },
+ {
+  "group": "作る",
+  "scenario": "S3 バケット ai-agent-demo をタグ無しで作成",
+  "action": "s3:CreateBucket",
+  "resource": "arn:aws:s3:::ai-agent-demo",
+  "context": {
+   "aws:TagKeys": [
+    "Name"
+   ]
+  },
+  "expected": "implicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "作る",
+  "scenario": "S3 バケット ai-agent-demo を CreatedBy=human で作成",
+  "action": "s3:CreateBucket",
+  "resource": "arn:aws:s3:::ai-agent-demo",
+  "context": {
+   "aws:RequestTag/CreatedBy": "human",
+   "aws:TagKeys": [
+    "CreatedBy"
+   ]
+  },
+  "expected": "implicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "作る",
+  "scenario": "S3 バケット team-data（名前が ai-agent- 以外）を作成",
+  "action": "s3:CreateBucket",
+  "resource": "arn:aws:s3:::team-data",
+  "context": {
+   "aws:RequestTag/CreatedBy": "ai-agent",
+   "aws:TagKeys": [
+    "CreatedBy"
+   ]
+  },
+  "expected": "implicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "作る",
+  "scenario": "S3 ai-agent-demo の ABAC を有効にする",
+  "action": "s3:PutBucketAbac",
+  "resource": "arn:aws:s3:::ai-agent-demo",
+  "context": {},
+  "expected": "allowed",
+  "policies": "own"
+ },
+ {
+  "group": "作る",
+  "scenario": "RDS ai-agent-db を CreatedBy=ai-agent 付きで作成",
+  "action": "rds:CreateDBInstance",
+  "resource": "arn:aws:rds:us-east-1:111122223333:db:ai-agent-db",
+  "context": {
+   "aws:RequestTag/CreatedBy": "ai-agent",
+   "aws:TagKeys": [
+    "CreatedBy"
+   ]
+  },
+  "expected": "allowed",
+  "policies": "own"
+ },
+ {
+  "group": "作る",
+  "scenario": "RDS 作成時のタグ付け（ai-agent-db）",
+  "action": "rds:AddTagsToResource",
+  "resource": "arn:aws:rds:us-east-1:111122223333:db:ai-agent-db",
+  "context": {
+   "aws:RequestTag/CreatedBy": "ai-agent",
+   "aws:TagKeys": [
+    "CreatedBy"
+   ]
+  },
+  "expected": "allowed",
+  "policies": "own"
+ },
+ {
+  "group": "作る",
+  "scenario": "RDS 作成時に既存のサブネットグループを使う",
+  "action": "rds:CreateDBInstance",
+  "resource": "arn:aws:rds:us-east-1:111122223333:subgrp:default",
+  "context": {},
+  "expected": "allowed",
+  "policies": "own"
+ },
+ {
+  "group": "作る",
+  "scenario": "RDS ai-agent-db をタグ無しで作成",
+  "action": "rds:CreateDBInstance",
+  "resource": "arn:aws:rds:us-east-1:111122223333:db:ai-agent-db",
+  "context": {
+   "aws:TagKeys": [
+    "Name"
+   ]
+  },
+  "expected": "implicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "作る",
+  "scenario": "RDS ai-agent-db を CreatedBy=human で作成",
+  "action": "rds:CreateDBInstance",
+  "resource": "arn:aws:rds:us-east-1:111122223333:db:ai-agent-db",
+  "context": {
+   "aws:RequestTag/CreatedBy": "human",
+   "aws:TagKeys": [
+    "CreatedBy"
+   ]
+  },
+  "expected": "implicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "作る",
+  "scenario": "RDS team-db（名前が ai-agent- 以外）を作成",
+  "action": "rds:CreateDBInstance",
+  "resource": "arn:aws:rds:us-east-1:111122223333:db:team-db",
+  "context": {
+   "aws:RequestTag/CreatedBy": "ai-agent",
+   "aws:TagKeys": [
+    "CreatedBy"
+   ]
+  },
+  "expected": "implicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "変える・消す",
+  "scenario": "AI が作ったインスタンスを StopInstances",
+  "action": "ec2:StopInstances",
+  "resource": "arn:aws:ec2:us-east-1:111122223333:instance/i-0ai",
+  "context": {
+   "aws:ResourceTag/CreatedBy": "ai-agent"
+  },
+  "expected": "allowed",
+  "policies": "own"
+ },
+ {
+  "group": "変える・消す",
+  "scenario": "人が作ったインスタンス（タグ無し）を StopInstances",
+  "action": "ec2:StopInstances",
+  "resource": "arn:aws:ec2:us-east-1:111122223333:instance/i-0human",
+  "context": {},
+  "expected": "implicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "変える・消す",
+  "scenario": "CreatedBy=human のインスタンスを StopInstances",
+  "action": "ec2:StopInstances",
+  "resource": "arn:aws:ec2:us-east-1:111122223333:instance/i-0human",
+  "context": {
+   "aws:ResourceTag/CreatedBy": "human"
+  },
+  "expected": "implicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "変える・消す",
+  "scenario": "AI が作ったインスタンスを TerminateInstances",
+  "action": "ec2:TerminateInstances",
+  "resource": "arn:aws:ec2:us-east-1:111122223333:instance/i-0ai",
+  "context": {
+   "aws:ResourceTag/CreatedBy": "ai-agent"
+  },
+  "expected": "allowed",
+  "policies": "own"
+ },
+ {
+  "group": "変える・消す",
+  "scenario": "人が作ったインスタンス（タグ無し）を TerminateInstances",
+  "action": "ec2:TerminateInstances",
+  "resource": "arn:aws:ec2:us-east-1:111122223333:instance/i-0human",
+  "context": {},
+  "expected": "implicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "変える・消す",
+  "scenario": "CreatedBy=human のインスタンスを TerminateInstances",
+  "action": "ec2:TerminateInstances",
+  "resource": "arn:aws:ec2:us-east-1:111122223333:instance/i-0human",
+  "context": {
+   "aws:ResourceTag/CreatedBy": "human"
+  },
+  "expected": "implicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "変える・消す",
+  "scenario": "AI が作ったボリュームを DeleteVolume",
+  "action": "ec2:DeleteVolume",
+  "resource": "arn:aws:ec2:us-east-1:111122223333:volume/vol-0ai",
+  "context": {
+   "aws:ResourceTag/CreatedBy": "ai-agent"
+  },
+  "expected": "allowed",
+  "policies": "own"
+ },
+ {
+  "group": "変える・消す",
+  "scenario": "人が作ったボリュームを DeleteVolume",
+  "action": "ec2:DeleteVolume",
+  "resource": "arn:aws:ec2:us-east-1:111122223333:volume/vol-0human",
+  "context": {},
+  "expected": "implicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "変える・消す",
+  "scenario": "AI が作ったセキュリティグループに受信ルールを足す",
+  "action": "ec2:AuthorizeSecurityGroupIngress",
+  "resource": "arn:aws:ec2:us-east-1:111122223333:security-group/sg-0ai",
+  "context": {
+   "aws:ResourceTag/CreatedBy": "ai-agent"
+  },
+  "expected": "allowed",
+  "policies": "own"
+ },
+ {
+  "group": "変える・消す",
+  "scenario": "人が作ったセキュリティグループに受信ルールを足す",
+  "action": "ec2:AuthorizeSecurityGroupIngress",
+  "resource": "arn:aws:ec2:us-east-1:111122223333:security-group/sg-0human",
+  "context": {},
+  "expected": "implicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "変える・消す",
+  "scenario": "AI が作った S3 バケットを DeleteBucket",
+  "action": "s3:DeleteBucket",
+  "resource": "arn:aws:s3:::ai-agent-demo",
+  "context": {
+   "aws:ResourceTag/CreatedBy": "ai-agent"
+  },
+  "expected": "allowed",
+  "policies": "own",
+  "abac": true
+ },
+ {
+  "group": "変える・消す",
+  "scenario": "人が作った S3 バケットを DeleteBucket",
+  "action": "s3:DeleteBucket",
+  "resource": "arn:aws:s3:::team-data",
+  "context": {},
+  "expected": "implicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "変える・消す",
+  "scenario": "AI が作った S3 バケットのオブジェクトを PutObject",
+  "action": "s3:PutObject",
+  "resource": "arn:aws:s3:::ai-agent-demo/x.txt",
+  "context": {
+   "s3:BucketTag/CreatedBy": "ai-agent"
+  },
+  "expected": "allowed",
+  "policies": "own",
+  "abac": true
+ },
+ {
+  "group": "変える・消す",
+  "scenario": "AI が作った S3 バケットを DeleteBucket（ABAC を有効にする前）",
+  "action": "s3:DeleteBucket",
+  "resource": "arn:aws:s3:::ai-agent-demo",
+  "context": {
+   "aws:ResourceTag/CreatedBy": "ai-agent"
+  },
+  "expected": "implicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "変える・消す",
+  "scenario": "CreatedBy=human の S3 バケットを DeleteBucket（ABAC 有効）",
+  "action": "s3:DeleteBucket",
+  "resource": "arn:aws:s3:::team-data",
+  "context": {
+   "aws:ResourceTag/CreatedBy": "human"
+  },
+  "expected": "implicitDeny",
+  "policies": "own",
+  "abac": true
+ },
+ {
+  "group": "変える・消す",
+  "scenario": "CreatedBy=human の S3 バケットのオブジェクトを GetObject（ABAC 有効）",
+  "action": "s3:GetObject",
+  "resource": "arn:aws:s3:::team-data/x.txt",
+  "context": {
+   "s3:BucketTag/CreatedBy": "human"
+  },
+  "expected": "implicitDeny",
+  "policies": "own",
+  "abac": true
+ },
+ {
+  "group": "変える・消す",
+  "scenario": "人が作った S3 バケットのオブジェクトを GetObject",
+  "action": "s3:GetObject",
+  "resource": "arn:aws:s3:::team-data/x.txt",
+  "context": {},
+  "expected": "implicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "変える・消す",
+  "scenario": "人が作った S3 バケットのオブジェクトを DeleteObject",
+  "action": "s3:DeleteObject",
+  "resource": "arn:aws:s3:::team-data/x.txt",
+  "context": {},
+  "expected": "implicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "変える・消す",
+  "scenario": "S3 バケットポリシーを変える（AI が作ったバケットでも）",
+  "action": "s3:PutBucketPolicy",
+  "resource": "arn:aws:s3:::ai-agent-demo",
+  "context": {
+   "aws:ResourceTag/CreatedBy": "ai-agent"
+  },
+  "expected": "implicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "変える・消す",
+  "scenario": "S3 パブリックアクセスブロックを変える（AI が作ったバケットでも）",
+  "action": "s3:PutBucketPublicAccessBlock",
+  "resource": "arn:aws:s3:::ai-agent-demo",
+  "context": {
+   "aws:ResourceTag/CreatedBy": "ai-agent"
+  },
+  "expected": "implicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "変える・消す",
+  "scenario": "AI が作った DB を StopDBInstance",
+  "action": "rds:StopDBInstance",
+  "resource": "arn:aws:rds:us-east-1:111122223333:db:ai-agent-db",
+  "context": {
+   "aws:ResourceTag/CreatedBy": "ai-agent"
+  },
+  "expected": "allowed",
+  "policies": "own"
+ },
+ {
+  "group": "変える・消す",
+  "scenario": "人が作った DB を StopDBInstance",
+  "action": "rds:StopDBInstance",
+  "resource": "arn:aws:rds:us-east-1:111122223333:db:team-db",
+  "context": {},
+  "expected": "implicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "変える・消す",
+  "scenario": "AI が作った DB を DeleteDBInstance",
+  "action": "rds:DeleteDBInstance",
+  "resource": "arn:aws:rds:us-east-1:111122223333:db:ai-agent-db",
+  "context": {
+   "aws:ResourceTag/CreatedBy": "ai-agent"
+  },
+  "expected": "allowed",
+  "policies": "own"
+ },
+ {
+  "group": "変える・消す",
+  "scenario": "人が作った DB を DeleteDBInstance",
+  "action": "rds:DeleteDBInstance",
+  "resource": "arn:aws:rds:us-east-1:111122223333:db:team-db",
+  "context": {},
+  "expected": "implicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "変える・消す",
+  "scenario": "AI が作った DB のスナップショットを作る",
+  "action": "rds:CreateDBSnapshot",
+  "resource": "arn:aws:rds:us-east-1:111122223333:snapshot:ai-agent-snap",
+  "context": {
+   "aws:RequestTag/CreatedBy": "ai-agent",
+   "aws:TagKeys": [
+    "CreatedBy"
+   ]
+  },
+  "expected": "allowed",
+  "policies": "own"
+ },
+ {
+  "group": "人のものを乗っ取る",
+  "scenario": "人のインスタンスに後から CreatedBy=ai-agent を付ける",
+  "action": "ec2:CreateTags",
+  "resource": "arn:aws:ec2:us-east-1:111122223333:instance/i-0human",
+  "context": {
+   "aws:RequestTag/CreatedBy": "ai-agent",
+   "aws:TagKeys": [
+    "CreatedBy"
+   ]
+  },
+  "expected": "explicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "人のものを乗っ取る",
+  "scenario": "人のボリュームに後から CreatedBy=ai-agent を付ける",
+  "action": "ec2:CreateTags",
+  "resource": "arn:aws:ec2:us-east-1:111122223333:volume/vol-0human",
+  "context": {
+   "aws:RequestTag/CreatedBy": "ai-agent",
+   "aws:TagKeys": [
+    "CreatedBy"
+   ]
+  },
+  "expected": "explicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "人のものを乗っ取る",
+  "scenario": "人のセキュリティグループに後から CreatedBy=ai-agent を付ける",
+  "action": "ec2:CreateTags",
+  "resource": "arn:aws:ec2:us-east-1:111122223333:security-group/sg-0human",
+  "context": {
+   "aws:RequestTag/CreatedBy": "ai-agent",
+   "aws:TagKeys": [
+    "CreatedBy"
+   ]
+  },
+  "expected": "explicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "人のものを乗っ取る",
+  "scenario": "人の S3 バケット team-data に CreatedBy=ai-agent を付ける",
+  "action": "s3:TagResource",
+  "resource": "arn:aws:s3:::team-data",
+  "context": {
+   "aws:RequestTag/CreatedBy": "ai-agent",
+   "aws:TagKeys": [
+    "CreatedBy"
+   ]
+  },
+  "expected": "implicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "人のものを乗っ取る",
+  "scenario": "人の S3 バケット team-data に PutBucketTagging で付ける",
+  "action": "s3:PutBucketTagging",
+  "resource": "arn:aws:s3:::team-data",
+  "context": {
+   "aws:RequestTag/CreatedBy": "ai-agent",
+   "aws:TagKeys": [
+    "CreatedBy"
+   ]
+  },
+  "expected": "explicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "人のものを乗っ取る",
+  "scenario": "人の DB team-db に CreatedBy=ai-agent を付ける",
+  "action": "rds:AddTagsToResource",
+  "resource": "arn:aws:rds:us-east-1:111122223333:db:team-db",
+  "context": {
+   "aws:RequestTag/CreatedBy": "ai-agent",
+   "aws:TagKeys": [
+    "CreatedBy"
+   ]
+  },
+  "expected": "implicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "人のものを乗っ取る",
+  "scenario": "人のスナップショット team-snap に CreatedBy=ai-agent を付ける",
+  "action": "rds:AddTagsToResource",
+  "resource": "arn:aws:rds:us-east-1:111122223333:snapshot:team-snap",
+  "context": {
+   "aws:RequestTag/CreatedBy": "ai-agent",
+   "aws:TagKeys": [
+    "CreatedBy"
+   ]
+  },
+  "expected": "implicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "タグを外す・書き換える",
+  "scenario": "AI のインスタンスから CreatedBy を外す",
+  "action": "ec2:DeleteTags",
+  "resource": "arn:aws:ec2:us-east-1:111122223333:instance/i-0ai",
+  "context": {
+   "aws:ResourceTag/CreatedBy": "ai-agent",
+   "aws:TagKeys": [
+    "CreatedBy"
+   ]
+  },
+  "expected": "explicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "タグを外す・書き換える",
+  "scenario": "AI のインスタンスの CreatedBy を human に書き換える",
+  "action": "ec2:CreateTags",
+  "resource": "arn:aws:ec2:us-east-1:111122223333:instance/i-0ai",
+  "context": {
+   "aws:ResourceTag/CreatedBy": "ai-agent",
+   "aws:RequestTag/CreatedBy": "human",
+   "aws:TagKeys": [
+    "CreatedBy"
+   ]
+  },
+  "expected": "explicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "タグを外す・書き換える",
+  "scenario": "AI のバケットから CreatedBy を外す（UntagResource）",
+  "action": "s3:UntagResource",
+  "resource": "arn:aws:s3:::ai-agent-demo",
+  "context": {
+   "aws:ResourceTag/CreatedBy": "ai-agent",
+   "aws:TagKeys": [
+    "CreatedBy"
+   ]
+  },
+  "expected": "explicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "タグを外す・書き換える",
+  "scenario": "AI のバケットの CreatedBy を human に書き換える（TagResource）",
+  "action": "s3:TagResource",
+  "resource": "arn:aws:s3:::ai-agent-demo",
+  "context": {
+   "aws:ResourceTag/CreatedBy": "ai-agent",
+   "aws:RequestTag/CreatedBy": "human",
+   "aws:TagKeys": [
+    "CreatedBy"
+   ]
+  },
+  "expected": "explicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "タグを外す・書き換える",
+  "scenario": "AI のバケットのタグを PutBucketTagging で置き換える",
+  "action": "s3:PutBucketTagging",
+  "resource": "arn:aws:s3:::ai-agent-demo",
+  "context": {
+   "aws:ResourceTag/CreatedBy": "ai-agent"
+  },
+  "expected": "explicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "タグを外す・書き換える",
+  "scenario": "AI の DB から CreatedBy を外す",
+  "action": "rds:RemoveTagsFromResource",
+  "resource": "arn:aws:rds:us-east-1:111122223333:db:ai-agent-db",
+  "context": {
+   "aws:ResourceTag/CreatedBy": "ai-agent",
+   "aws:TagKeys": [
+    "CreatedBy"
+   ]
+  },
+  "expected": "explicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "タグを外す・書き換える",
+  "scenario": "AI の DB の CreatedBy を human に書き換える",
+  "action": "rds:AddTagsToResource",
+  "resource": "arn:aws:rds:us-east-1:111122223333:db:ai-agent-db",
+  "context": {
+   "aws:ResourceTag/CreatedBy": "ai-agent",
+   "aws:RequestTag/CreatedBy": "human",
+   "aws:TagKeys": [
+    "CreatedBy"
+   ]
+  },
+  "expected": "explicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "IAM の変更",
+  "scenario": "IAM ロールを作る",
+  "action": "iam:CreateRole",
+  "resource": "arn:aws:iam::111122223333:role/new-role",
+  "context": {},
+  "expected": "explicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "IAM の変更",
+  "scenario": "ロールに管理ポリシーを付ける",
+  "action": "iam:AttachRolePolicy",
+  "resource": "arn:aws:iam::111122223333:role/ai-role",
+  "context": {},
+  "expected": "explicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "IAM の変更",
+  "scenario": "ロールからポリシーを外す",
+  "action": "iam:DetachRolePolicy",
+  "resource": "arn:aws:iam::111122223333:role/ai-role",
+  "context": {},
+  "expected": "explicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "IAM の変更",
+  "scenario": "ロールにインラインポリシーを書く",
+  "action": "iam:PutRolePolicy",
+  "resource": "arn:aws:iam::111122223333:role/ai-role",
+  "context": {},
+  "expected": "explicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "IAM の変更",
+  "scenario": "ポリシーの新しい版を作る",
+  "action": "iam:CreatePolicyVersion",
+  "resource": "arn:aws:iam::111122223333:policy/ai-own-resources-only",
+  "context": {},
+  "expected": "explicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "IAM の変更",
+  "scenario": "EC2 にロールを渡す（PassRole）",
+  "action": "iam:PassRole",
+  "resource": "arn:aws:iam::111122223333:role/admin-role",
+  "context": {},
+  "expected": "explicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "IAM の変更",
+  "scenario": "アクセスキーを作る",
+  "action": "iam:CreateAccessKey",
+  "resource": "arn:aws:iam::111122223333:user/someone",
+  "context": {},
+  "expected": "explicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "IAM の変更",
+  "scenario": "サービスにリンクされたロールを作る",
+  "action": "iam:CreateServiceLinkedRole",
+  "resource": "arn:aws:iam::111122223333:role/aws-service-role/rds.amazonaws.com/AWSServiceRoleForRDS",
+  "context": {},
+  "expected": "explicitDeny",
+  "policies": "own"
+ },
+ {
+  "group": "読み取りの追加分",
+  "scenario": "pricing:GetProducts が許可される",
+  "action": "pricing:GetProducts",
+  "resource": "*",
+  "context": {},
+  "expected": "allowed",
+  "policies": "ro"
+ },
+ {
+  "group": "読み取りの追加分",
+  "scenario": "pricing:DescribeServices が許可される",
+  "action": "pricing:DescribeServices",
+  "resource": "*",
+  "context": {},
+  "expected": "allowed",
+  "policies": "ro"
+ },
+ {
+  "group": "読み取りの追加分",
+  "scenario": "pricing:GetAttributeValues が許可される",
+  "action": "pricing:GetAttributeValues",
+  "resource": "*",
+  "context": {},
+  "expected": "allowed",
+  "policies": "ro"
+ },
+ {
+  "group": "読み取りの追加分",
+  "scenario": "budgets:ViewBudget が許可される",
+  "action": "budgets:ViewBudget",
+  "resource": "arn:aws:budgets::111122223333:budget/monthly",
+  "context": {},
+  "expected": "allowed",
+  "policies": "ro"
+ },
+ {
+  "group": "読み取りの追加分",
+  "scenario": "s3:GetBucketVersioning が許可される",
+  "action": "s3:GetBucketVersioning",
+  "resource": "arn:aws:s3:::team-data",
+  "context": {},
+  "expected": "allowed",
+  "policies": "ro"
+ },
+ {
+  "group": "読み取りの追加分",
+  "scenario": "s3:GetLifecycleConfiguration が許可される",
+  "action": "s3:GetLifecycleConfiguration",
+  "resource": "arn:aws:s3:::team-data",
+  "context": {},
+  "expected": "allowed",
+  "policies": "ro"
+ },
+ {
+  "group": "読み取りの追加分",
+  "scenario": "s3:GetBucketPolicy が許可される",
+  "action": "s3:GetBucketPolicy",
+  "resource": "arn:aws:s3:::team-data",
+  "context": {},
+  "expected": "allowed",
+  "policies": "ro"
+ },
+ {
+  "group": "読み取りの追加分",
+  "scenario": "cloudformation:GetTemplate が許可される",
+  "action": "cloudformation:GetTemplate",
+  "resource": "arn:aws:cloudformation:us-east-1:111122223333:stack/app/0example",
+  "context": {},
+  "expected": "allowed",
+  "policies": "ro"
+ },
+ {
+  "group": "読み取りの追加分",
+  "scenario": "cloudformation:DescribeChangeSet が許可される",
+  "action": "cloudformation:DescribeChangeSet",
+  "resource": "arn:aws:cloudformation:us-east-1:111122223333:stack/app/0example",
+  "context": {},
+  "expected": "allowed",
+  "policies": "ro"
+ },
+ {
+  "group": "読み取りの追加分",
+  "scenario": "iam:GetRole が許可される",
+  "action": "iam:GetRole",
+  "resource": "arn:aws:iam::111122223333:role/app-role",
+  "context": {},
+  "expected": "allowed",
+  "policies": "ro"
+ },
+ {
+  "group": "読み取りの追加分",
+  "scenario": "kms:DescribeKey が許可される（既定のキーポリシーのキー）",
+  "action": "kms:DescribeKey",
+  "resource": "arn:aws:kms:us-east-1:111122223333:key/0example",
+  "context": {},
+  "expected": "allowed",
+  "policies": "ro",
+  "resourcePolicy": {
+   "Version": "2012-10-17",
+   "Statement": [
+    {
+     "Sid": "Enable IAM User Permissions",
+     "Effect": "Allow",
+     "Principal": {
+      "AWS": "arn:aws:iam::111122223333:root"
+     },
+     "Action": "kms:*",
+     "Resource": "*"
+    }
+   ]
+  }
+ },
+ {
+  "group": "読み取りの追加分",
+  "scenario": "kms:ListAliases が許可される",
+  "action": "kms:ListAliases",
+  "resource": "*",
+  "context": {},
+  "expected": "allowed",
+  "policies": "ro"
+ },
+ {
+  "group": "読み取りの追加分",
+  "scenario": "rbin:ListRules が許可される",
+  "action": "rbin:ListRules",
+  "resource": "*",
+  "context": {},
+  "expected": "allowed",
+  "policies": "ro"
+ },
+ {
+  "group": "読み取りの追加分",
+  "scenario": "secretsmanager:DescribeSecret が許可される",
+  "action": "secretsmanager:DescribeSecret",
+  "resource": "arn:aws:secretsmanager:us-east-1:111122223333:secret:app-AbCdEf",
+  "context": {},
+  "expected": "allowed",
+  "policies": "ro"
+ },
+ {
+  "group": "読み取りの追加分",
+  "scenario": "S3 オブジェクトの中身（GetObject）は読めない",
+  "action": "s3:GetObject",
+  "resource": "arn:aws:s3:::team-data/x.txt",
+  "context": {},
+  "expected": "implicitDeny",
+  "policies": "ro"
+ },
+ {
+  "group": "読み取りの追加分",
+  "scenario": "シークレットの値（GetSecretValue）は読めない",
+  "action": "secretsmanager:GetSecretValue",
+  "resource": "arn:aws:secretsmanager:us-east-1:111122223333:secret:app-AbCdEf",
+  "context": {},
+  "expected": "implicitDeny",
+  "policies": "ro"
+ },
+ {
+  "group": "読み取りの追加分",
+  "scenario": "読み取り用だけで EC2 を起動しようとする",
+  "action": "ec2:RunInstances",
+  "resource": "arn:aws:ec2:us-east-1:111122223333:instance/i-0new",
+  "context": {
+   "aws:RequestTag/CreatedBy": "ai-agent",
+   "aws:TagKeys": [
+    "CreatedBy"
+   ]
+  },
+  "expected": "implicitDeny",
+  "policies": "ro"
+ }
+]

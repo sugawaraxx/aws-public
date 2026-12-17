@@ -1,0 +1,9 @@
+{
+  "name": "iam-simulate-scenarios",
+  "private": true,
+  "description": "policies/iam/ の雛形を、手元の IAM 評価ツールで場面ごとに判定する。AWS は呼ばない",
+  "type": "module",
+  "dependencies": {
+    "@actsecurity/iam-simulate": "0.1.216"
+  }
+}
