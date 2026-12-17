@@ -1,0 +1,5 @@
+# Codex CLI 0.178.0: 試し用フォルダの .agents/skills にリンクしたあとの読み込み一覧（codex debug prompt-input の抜粋）
+
+- aws-public:aws-account-guard: (file: r5/aws-account-guard/SKILL.md)
+- aws-public:aws-cost-guard: (file: r5/aws-cost-guard/SKILL.md)
+- aws-public:aws-destructive-guard: (file: r5/aws-destructive-guard/SKILL.md)
