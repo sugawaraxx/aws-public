@@ -1,0 +1,4 @@
+# Codex CLI 0.178.0: ~/.agents/skills にリンクしたあとの読み込み一覧（codex debug prompt-input の抜粋）
+
+- aws-public:aws-account-guard: (file: r1/aws-account-guard/SKILL.md)
+- aws-public:aws-cost-guard: (file: r1/aws-cost-guard/SKILL.md)

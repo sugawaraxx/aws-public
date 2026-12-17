@@ -1,0 +1,23 @@
+Adding marketplace…✔ Successfully added marketplace: sugawaraxx-aws-public (declared in user settings)
+Installing plugin "aws-public@sugawaraxx-aws-public"...✔ Successfully installed plugin: aws-public@sugawaraxx-aws-public (scope: user)
+AWS の事故を防ぐ Skill 集 (aws-public) 0.2.0
+  Description: AWS の料金を確かめてから作る Skill（aws-cost-guard）と、接続先を確かめてから変更する Skill（aws-account-guard）を含む
+  Source: aws-public@sugawaraxx-aws-public
+
+Component inventory
+  Skills (2)  aws-account-guard, aws-cost-guard
+  Agents (0)
+  Hooks (0)
+  MCP servers (0)
+  LSP servers (0)
+
+Projected token cost
+  Always-on:   ~468 tok   added to every session
+
+Per-component (rounded)
+  component          always-on  on-invoke
+  aws-cost-guard          ~210      ~2.9k
+  aws-account-guard       ~260      ~4.6k
+
+  On-invoke cost is paid each time a skill or agent fires.
+  Token counts are estimates and may differ from actual usage.
