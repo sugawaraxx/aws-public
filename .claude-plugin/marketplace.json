@@ -9,7 +9,7 @@
     {
       "name": "aws-public",
       "source": "./",
-      "description": "AWS の料金を確かめてから作る Skill（aws-cost-guard）などを含む"
+      "description": "AWS の料金を確かめてから作る Skill（aws-cost-guard）と、接続先を確かめてから変更する Skill（aws-account-guard）を含む"
     }
   ]
 }
