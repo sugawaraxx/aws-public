@@ -1,0 +1,15 @@
+{
+  "name": "sugawaraxx-aws-public",
+  "description": "AWS を AI に触らせるときの事故を防ぐ Skill 集",
+  "owner": {
+    "name": "sugawaraxx",
+    "url": "https://github.com/sugawaraxx"
+  },
+  "plugins": [
+    {
+      "name": "aws-public",
+      "source": "./",
+      "description": "AWS の料金を確かめてから作る Skill（aws-cost-guard）などを含む"
+    }
+  ]
+}

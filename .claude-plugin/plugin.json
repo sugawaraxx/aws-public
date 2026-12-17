@@ -1,0 +1,14 @@
+{
+  "name": "aws-public",
+  "displayName": "AWS の事故を防ぐ Skill 集",
+  "version": "0.1.0",
+  "description": "AWS を AI に触らせるときの事故（思わぬ料金・消し忘れ・危ない権限）を防ぐ Skill 集",
+  "author": {
+    "name": "sugawaraxx",
+    "url": "https://github.com/sugawaraxx"
+  },
+  "homepage": "https://github.com/sugawaraxx/aws-public",
+  "repository": "https://github.com/sugawaraxx/aws-public",
+  "license": "MIT",
+  "keywords": ["aws", "cost", "safety"]
+}
