@@ -1,0 +1,27 @@
+$ claude plugin marketplace add sugawaraxx/aws-public#sugawaraxx/aws-skill-align --scope local
+✔ Successfully added marketplace: sugawaraxx-aws-public (declared in local settings)
+$ claude plugin install aws-public@sugawaraxx-aws-public --scope local
+Installing plugin "aws-public@sugawaraxx-aws-public"...✔ Successfully installed plugin: aws-public@sugawaraxx-aws-public (scope: local)
+$ claude plugin details aws-public
+AWS の事故を防ぐ Skill 集 (aws-public) 0.4.0
+  Description: AWS の料金を確かめてから作る Skill（aws-cost-guard）、接続先を確かめてから変更する Skill（aws-account-guard）、消す前に範囲と戻し方を見せる Skill（aws-destructive-guard）を含む
+  Source: aws-public@sugawaraxx-aws-public
+
+Component inventory
+  Skills (3)  aws-account-guard, aws-cost-guard, aws-destructive-guard
+  Agents (0)
+  Hooks (0)
+  MCP servers (0)
+  LSP servers (0)
+
+Projected token cost
+  Always-on:   ~780 tok   added to every session
+
+Per-component (rounded)
+  component              always-on  on-invoke
+  aws-cost-guard              ~210      ~3.8k
+  aws-account-guard           ~250      ~6.9k
+  aws-destructive-guard       ~320      ~6.8k
+
+  On-invoke cost is paid each time a skill or agent fires.
+  Token counts are estimates and may differ from actual usage.
