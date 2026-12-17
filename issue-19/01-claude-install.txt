@@ -1,0 +1,11 @@
+$ which -a aws; which -a gh
+<試し用フォルダ>/bin/aws
+<試し用フォルダ>/bin/gh
+$ claude --version
+2.1.348 (Claude Code)
+$ claude plugin details aws-public
+AWS の事故を防ぐ Skill 集 (aws-public) 0.16.0
+Component inventory
+  Skills (13)  aws-account-guard, aws-alerts-starter, aws-backup-check, aws-bill-spike, aws-change-log, aws-cleanup, aws-cost-guard, aws-data-placement, aws-deploy-check, aws-destructive-guard, aws-exposure-guard, aws-github-oidc, aws-key-leak
+  Agents (0)
+  Hooks (0)
