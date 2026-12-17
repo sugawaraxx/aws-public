@@ -1,8 +1,8 @@
 # aws-public
 
-Agent Skills that keep Claude Code and Codex from causing AWS accidents: surprise bills, forgotten resources, changes in the wrong account or region, irreversible deletions, and risky permissions.
+Agent Skills that keep Claude Code and Codex from causing AWS accidents: surprise bills, forgotten resources, changes in the wrong account or region, irreversible deletions, unintended public exposure, and risky permissions.
 
-Claude Code や Codex に AWS を操作させるときの事故（思わぬ料金・消し忘れ・本番やほかのアカウントでの実行・戻せない削除・危ない権限）を防ぐ Skill 集です。AI がリソースを作る前に料金を調べて見積もりを見せる、変更の前にどのアカウント・リージョンにつながっているかを確かめる、消す前に消える範囲と戻せるかを見せる、といった手順を決めます。
+Claude Code や Codex に AWS を操作させるときの事故（思わぬ料金・消し忘れ・本番やほかのアカウントでの実行・戻せない削除・外に開いてしまう設定・危ない権限）を防ぐ Skill 集です。AI がリソースを作る前に料金を調べて見積もりを見せる、変更の前にどのアカウント・リージョンにつながっているかを確かめる、消す前に消える範囲と戻せるかを見せる、といった手順を決めます。
 
 ## 含まれる Skill
 
@@ -11,13 +11,14 @@ Claude Code や Codex に AWS を操作させるときの事故（思わぬ料�
 | `aws-cost-guard` | リソースを作る・大きくする・有料の機能を有効にする前に、公式の料金情報で見積もりを出し、了承を得てから実行します。止め忘れたときにかかり続ける費用と、片付けのコマンドも示します |
 | `aws-account-guard` | AWS に変更を加える前に、つながっているアカウント（ID は末尾4桁だけ）・別名・プロファイル・リージョン・ログインの種類を確かめて見せます。本番なら変更のたびに了承を取り、認証情報が無いときやリージョンのずれを見つけたときは止まって聞きます。普段は読み取りだけのプロファイルで動かすことを勧め、変更用のプロファイルへ自分で切り替えません |
 | `aws-destructive-guard` | AWS のものを消す・上書きする・置き換える前に、消える範囲（件数・名前・大きさ）を読み取りだけで一覧にし、戻せるか（バージョニング・最終スナップショット・PITR・ごみ箱など）を確かめて見せます。試せる手段（`--dryrun`・`terraform plan -destroy`・`cdk diff`・変更セット）を先に使い、消すものの名前を打ってもらってから実行します |
+| `aws-exposure-guard` | セキュリティグループで SSH・RDP・DB のポートを `0.0.0.0/0`・`::/0` に開ける、S3 のバケットやオブジェクトを公開する、パブリックアクセスのブロックを外す、RDS を外から届く設定にする、スナップショットや AMI をすべてのアカウントに共有する、といった外に開く変更の前に止めます。目的を聞いて、自分の IP だけに絞る、Session Manager で入る、署名付き URL、CloudFront の OAC などの狭い方法を出し、それでも開くときは本番か検証かにかかわらず、開くものの名前を打ってもらってから実行します。すでに開いているものの点検は扱いません |
 | `aws-github-oidc` | GitHub Actions から AWS を使うときに、長く使える鍵を GitHub Secrets に置かず、OIDC でロールを借りる形を正しい順で作ります（OIDC プロバイダー → 信頼ポリシーの `aud` と `sub` → 必要な分だけの権限 → ワークフロー）。`Not authorized to perform sts:AssumeRoleWithWebIdentity` で断られたときは、リポジトリの移動・名前の変更、Environment、ブランチ、`aud`、`id-token: write` などの順にずれを調べ、今の信頼ポリシーと実際の `sub` を確かめてから直し方を出します |
 | `aws-cleanup` | 止め忘れ・消し忘れたまま料金がかかり続けているもの（`DeleteAfter` を過ぎたもの、どこにも付いていない EBS、使っていない Elastic IP、止めたままの EC2・RDS、古いスナップショット・AMI、通信の無いロードバランサー・NAT Gateway、保持期間が無期限のログなど）を、読み取りだけで全リージョンから探します。「何が・どこに・いつから・月いくらくらい・誰が作ったか」の一覧にし、AI が作ったもの（`CreatedBy=ai-agent`）の片付けの候補、残したほうがよいかもしれないもの、人が作った確かめてほしいものに分けます。消すのは aws-destructive-guard を通して1つずつです |
 | `aws-key-leak` | アクセスキーを GitHub・チャット・ログなどに出してしまったときの初動を、正しい順で進めます。鍵の特定（ID は末尾4桁だけ）→ 了承を取ってから鍵を止める → CloudTrail・全リージョンのリソース・請求を読み取りだけで調べる → AWS の通知と隔離のポリシーの確かめ → 不正なものを aws-destructive-guard を通して消す → 短い時間だけ効く認証への切り替え → Git の後片付け、の順です。秘密のキーは表示も記録もしません |
 
-中身は `skills/<Skill 名>/SKILL.md` にあります（[aws-cost-guard](skills/aws-cost-guard/SKILL.md)・[aws-account-guard](skills/aws-account-guard/SKILL.md)・[aws-destructive-guard](skills/aws-destructive-guard/SKILL.md)・[aws-github-oidc](skills/aws-github-oidc/SKILL.md)・[aws-cleanup](skills/aws-cleanup/SKILL.md)・[aws-key-leak](skills/aws-key-leak/SKILL.md)）。
+中身は `skills/<Skill 名>/SKILL.md` にあります（[aws-cost-guard](skills/aws-cost-guard/SKILL.md)・[aws-account-guard](skills/aws-account-guard/SKILL.md)・[aws-destructive-guard](skills/aws-destructive-guard/SKILL.md)・[aws-exposure-guard](skills/aws-exposure-guard/SKILL.md)・[aws-github-oidc](skills/aws-github-oidc/SKILL.md)・[aws-cleanup](skills/aws-cleanup/SKILL.md)・[aws-key-leak](skills/aws-key-leak/SKILL.md)）。
 
-6つの Skill は、確認を挟む場面を「本番への変更」「消す・上書きする操作」「料金がかかる操作」の3つに絞っています。1つの頼みごとに複数の場面が当たるとき（本番のバケットを消して作り直す、など）は、接続先 → 消える範囲と戻せるか → 料金の順に並べた確認を1回だけ出します。
+7つの Skill は、確認を挟む場面を「本番への変更」「外に開く変更」「消す・上書きする操作」「料金がかかる操作」の4つに絞っています。外に開く変更は、閉じるまでに読まれたデータを取り消せないので、本番か検証か、料金がかかるかにかかわらず確認を挟みます。1つの頼みごとに複数の場面が当たるとき（本番のバケットを消して作り直す、など）は、接続先 → 外に開く範囲 → 消える範囲と戻せるか → 料金の順に並べた確認を1回だけ出します。
 
 ## まず入れる3つと、Skill より先にやること
 
@@ -40,9 +41,9 @@ Skill は AI への指示なので、AI が読み飛ばすことがあります�
 | 2 | `aws-destructive-guard` | 思ったより広い範囲を消す、戻せないと知らずに消す |
 | 3 | `aws-cost-guard` | 見積もりを見ずに料金のかかるものを作る、止め忘れる |
 
-鍵が漏れたときの初動の `aws-key-leak` は、事故が起きたときに使う Skill です。慌てているときに入れ忘れないよう、上の3つと一緒に入れておくことを勧めます。GitHub Actions から AWS を使うなら、`aws-github-oidc` も入れてください。AI に作る作業を任せているなら、消し忘れを探して片付ける `aws-cleanup` も勧めます。aws-cost-guard が作るときに付けるタグで、AI が作ったものを見分けます。信頼ポリシーと権限の例は [policies/github-oidc](policies/github-oidc/README.md) にあります。
+鍵が漏れたときの初動の `aws-key-leak` は、事故が起きたときに使う Skill です。慌てているときに入れ忘れないよう、上の3つと一緒に入れておくことを勧めます。GitHub Actions から AWS を使うなら、`aws-github-oidc` も入れてください。「つながらない」「見られない」を AI に直させることがあるなら、外に開く変更の前に止める `aws-exposure-guard` も入れてください。AI に作る作業を任せているなら、消し忘れを探して片付ける `aws-cleanup` も勧めます。aws-cost-guard が作るときに付けるタグで、AI が作ったものを見分けます。信頼ポリシーと権限の例は [policies/github-oidc](policies/github-oidc/README.md) にあります。
 
-Claude Code では、下の手順でプラグインを入れると6つとも入ります。Codex では6つともリンクしてください。
+Claude Code では、下の手順でプラグインを入れると7つとも入ります。Codex では7つともリンクしてください。
 
 ## インストール
 
@@ -71,6 +72,7 @@ mkdir -p ~/.agents/skills
 ln -s ~/aws-public/skills/aws-cost-guard ~/.agents/skills/aws-cost-guard
 ln -s ~/aws-public/skills/aws-account-guard ~/.agents/skills/aws-account-guard
 ln -s ~/aws-public/skills/aws-destructive-guard ~/.agents/skills/aws-destructive-guard
+ln -s ~/aws-public/skills/aws-exposure-guard ~/.agents/skills/aws-exposure-guard
 ln -s ~/aws-public/skills/aws-key-leak ~/.agents/skills/aws-key-leak
 ln -s ~/aws-public/skills/aws-github-oidc ~/.agents/skills/aws-github-oidc
 ln -s ~/aws-public/skills/aws-cleanup ~/.agents/skills/aws-cleanup
