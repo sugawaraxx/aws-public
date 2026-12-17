@@ -145,3 +145,66 @@ python3 tests/check_iam_policies.py --sar-dir /tmp/aws-service-reference --downl
 ```
 
 最後に `問題なし` と出れば、すべてのアクションが実在し、条件キーがその操作で使えるものとして載っています。
+
+### 場面ごとの判定
+
+2つの雛形を、手元の IAM 評価ツール [`@actsecurity/iam-simulate`](https://github.com/act-security-labs/iam-simulate) 0.1.216 で、89 の場面について判定しました。89 の場面はすべて期待どおりに判定されました。リソースは作っていません。AWS の IAM ポリシーシミュレーターも使っておらず、AWS への呼び出しは一度もありません。このツールは AWS の評価の順番（明示的な拒否、許可、暗黙の拒否）を手元で再現するオープンソースのライブラリで、AWS の公式のツールではありません。
+
+| 分類 | 場面の数 | 主な場面と判定 |
+|---|---|---|
+| 作る | 25 | `CreatedBy=ai-agent` を付けて作ると許可。タグ無し・`CreatedBy=human` で作ると拒否。S3 と RDS は、名前が `ai-agent-` で始まらないと拒否 |
+| 変える・消す | 25 | `CreatedBy=ai-agent` が付いたものの停止・削除は許可。タグの無いもの・`CreatedBy=human` のものは拒否。S3 のバケットポリシーとパブリックアクセスブロックの変更は、AI が作ったバケットでも拒否 |
+| 人のものを乗っ取る | 7 | 人の EC2 に後から `CreatedBy=ai-agent` を付けると拒否。名前が `ai-agent-` で始まらない S3 と RDS にタグを付けると拒否 |
+| タグを外す・書き換える | 7 | EC2・S3・RDS で `CreatedBy` を外す・別の値に書き換えると拒否 |
+| IAM の変更 | 8 | ロールの作成、ポリシーの付け外し、`iam:PassRole`、アクセスキーの作成などを拒否 |
+| 読み取りの追加分 | 17 | 3つの Skill が使う14の読み取りを許可。S3 のオブジェクトとシークレットの値は読めない。読み取り用だけでは EC2 を起動できない |
+
+場面の一覧は [`tests/iam_simulate/scenarios.json`](../../tests/iam_simulate/scenarios.json) にあります。次のコマンドで同じ判定を手元で繰り返せます。期待と違う判定があると、終了コード 1 で終わります。
+
+```bash
+cd tests/iam_simulate
+npm ci --ignore-scripts
+node simulate.mjs            # 場面ごとの判定
+node simulate.mjs --markdown # 表の形で出す
+```
+
+判定では、次の2つの前提を置いています。
+
+- S3 のバケットのタグの条件（`aws:ResourceTag`・`s3:BucketTag`）は、バケットの ABAC を有効にした場面でだけ評価されます。ABAC を有効にする前は、AI が作ったバケットでも削除が断られることを、別の場面で確かめています
+- `kms:DescribeKey` は、IAM のポリシーに権限を任せる既定のキーポリシーがあるキーで判定しています
+
+### 手元の評価ツールで確かめられないこと
+
+- **実際の作成の流れで、AWS がどのリソースの ARN に対して権限を確かめるか。** たとえば、`s3:CreateBucket` と一緒に `s3:TagResource` が、`rds:CreateDBInstance` と一緒に `rds:AddTagsToResource` が、どの ARN で確かめられるかは、AWS の説明に書かれていません。判定では、作るバケットや DB インスタンスの ARN で確かめられると仮定しました
+- `ec2:RunInstances` で一緒に作られるネットワークインターフェイスなど、どのリソースに対して権限が確かめられるか
+- `aws:TagKeys` や `ec2:CreateAction` に、AWS が実際にどんな値を入れるか。判定では、場面ごとに値を指定しました
+- ツールの評価が、AWS の評価とすべて一致するか。ツールの README には、一部の動きを AWS の IAM ポリシーシミュレーターに合わせたと書かれていますが、すべてが一致するとは書かれていません
+- 自分のアカウントにある SCP、権限の境界、ほかのポリシーとの組み合わせ
+
+### 自分の AWS で確かめる
+
+自分の AWS で確かめたいときは、`aws iam simulate-custom-policy` を使ってください。このコマンドはポリシーの判定を返すだけで、リソースは作りません。実行するには、`iam:SimulateCustomPolicy` の権限が必要です。
+
+```bash
+# CreatedBy=ai-agent を付けて EC2 インスタンスを起動する場面（allowed になるはず）
+aws iam simulate-custom-policy \
+  --policy-input-list file://policies/iam/ai-own-resources-only.json \
+  --action-names ec2:RunInstances \
+  --resource-arns 'arn:aws:ec2:us-east-1:111122223333:instance/i-0new' \
+  --context-entries \
+    'ContextKeyName=aws:RequestTag/CreatedBy,ContextKeyValues=ai-agent,ContextKeyType=string' \
+    'ContextKeyName=aws:TagKeys,ContextKeyValues=CreatedBy,ContextKeyType=stringList' \
+  --query 'EvaluationResults[].EvalDecision'
+
+# 人の EC2 インスタンスに後から CreatedBy=ai-agent を付ける場面（explicitDeny になるはず）
+aws iam simulate-custom-policy \
+  --policy-input-list file://policies/iam/ai-own-resources-only.json \
+  --action-names ec2:CreateTags \
+  --resource-arns 'arn:aws:ec2:us-east-1:111122223333:instance/i-0human' \
+  --context-entries \
+    'ContextKeyName=aws:RequestTag/CreatedBy,ContextKeyValues=ai-agent,ContextKeyType=string' \
+    'ContextKeyName=aws:TagKeys,ContextKeyValues=CreatedBy,ContextKeyType=stringList' \
+  --query 'EvaluationResults[].EvalDecision'
+```
+
+ほかの場面は、`scenarios.json` の `action`・`resource`・`context` を、`--action-names`・`--resource-arns`・`--context-entries` に置き換えて試せます。`111122223333` は例のアカウント ID なので、そのままでも判定できます。
