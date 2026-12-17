@@ -205,7 +205,7 @@ aws-account-guard の手順で、アカウント（末尾4桁）・プロファ�
 
 1. **購読が確認されたか。** `aws sns list-subscriptions-by-topic --topic-arn <ARN>` で、メールの購読が `PendingConfirmation` でなくなったかを見る。まだなら、宛先の人に確認のメールのリンクを押してもらう（迷惑メールに入っていないかも見てもらう）。48 時間を過ぎると購読は消えるので、作り直す
 2. **トピックから届くか。** メールの届け先には `aws sns publish --topic-arn <ARN> --subject "[テスト][本番] example-app の通知の確かめ" --message "通知が届くかの確かめです。対応は要りません"` で送り、届いたかを宛先の人に聞く。Slack は、Amazon Q Developer が SNS で送られるすべての形に対応してはいないので、ふつうの文は出ないことがある。コンソールの「Send test message」を使うか、カスタム通知の形（`{"version":"1.0","source":"custom","content":{"title":"…","description":"…","nextSteps":["…"]}}`）で `publish` する
-3. **アラームから届くか。** `aws cloudwatch set-alarm-state --alarm-name <名前> --state-value ALARM --state-reason "テスト: 通知が届くかの確かめ。対応は要りません"` で、アラームを一時的に ALARM にする。アラームの通知が届き、数秒で本当の状態に戻る（本当の状態が OK なら、OK の通知も届く）。届いた通知に、本番か検証か・何が起きたか・最初に見るもの・次にやることが読める形で出ているかを、利用者に見てもらう
+3. **アラームから届くか。** `aws cloudwatch set-alarm-state --alarm-name <名前> --state-value ALARM --state-reason "テスト: 通知が届くかの確かめ。対応は要りません"` で、アラームを一時的に ALARM にする。アラームの通知が届き、数秒で本当の状態に戻る（本当の状態が OK なら、OK の通知も届く）。作った直後で本当の状態が `INSUFFICIENT_DATA` なら、そこに戻るだけで OK の通知は届かない。そのあと値を読んで OK に変わったときに、`--ok-actions` を付けたアラームごとに OK の通知が1通ずつ届くので、対応は要らないと利用者に先に伝えておく。届いた通知に、本番か検証か・何が起きたか・最初に見るもの・次にやることが読める形で出ているかを、利用者に見てもらう
 4. **届かなかったら。** `aws cloudwatch describe-alarm-history --alarm-name <名前> --history-item-type Action` で、アラームが送ろうとしたか、失敗したかを見る。SNS のトピックの暗号化と許可、Slack の設定のトピック、購読の確認を順に確かめる。勝手に設定を変えて通そうとしない。見つけたことを見せて、どう直すか聞く
 
 - Budgets の通知は、テストで鳴らす方法が無い。購読者が確認済みか（SNS なら購読の確認）と、トピックのポリシーに `budgets.amazonaws.com` があるかを読み取りで確かめ、そう書く
