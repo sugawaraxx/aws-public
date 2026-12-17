@@ -1,0 +1,8 @@
+### Skill roots
+- `r0` = `~/.codex/skills`
+- `r1` = `~/.agents/skills`
+- `r2` = `~/.codex/skills/.system`
+- `r3` = `~/.codex/plugins/cache/openai-bundled`
+
+...
+- aws-public:aws-cost-guard: (file: r1/aws-cost-guard/SKILL.

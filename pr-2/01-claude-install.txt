@@ -1,0 +1,29 @@
+$ claude plugin marketplace add "sugawaraxx/aws-public#feat/aws-cost-guard"
+✔ Successfully added marketplace: sugawaraxx-aws-public (declared in user settings)
+
+$ claude plugin install aws-public@sugawaraxx-aws-public
+✔ Successfully installed plugin: aws-public@sugawaraxx-aws-public (scope: user)
+  ❯ aws-public@sugawaraxx-aws-public
+    Version: 0.1.0
+    Scope: user
+    Status: ✔ enabled
+AWS の事故を防ぐ Skill 集 (aws-public) 0.1.0
+  Description: AWS の料金を確かめてから作る Skill（aws-cost-guard）などを含む
+  Source: aws-public@sugawaraxx-aws-public
+
+Component inventory
+  Skills (1)  aws-cost-guard
+  Agents (0)
+  Hooks (0)
+  MCP servers (0)
+  LSP servers (0)
+
+Projected token cost
+  Always-on:   ~222 tok   added to every session
+
+Per-component (rounded)
+  component       always-on  on-invoke
+  aws-cost-guard       ~220        ~3k
+
+  On-invoke cost is paid each time a skill or agent fires.
+  Token counts are estimates and may differ from actual usage.
