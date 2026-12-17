@@ -1,0 +1,8 @@
+# Codex CLI 0.178.0: 空の HOME の .agents/skills にリンクしたあとの読み込み一覧（codex debug prompt-input の抜粋）
+
+- aws-public:aws-account-guard: (file: r0/aws-account-guard/SKILL.md)
+- aws-public:aws-cleanup: (file: r0/aws-cleanup/SKILL.md)
+- aws-public:aws-cost-guard: (file: r0/aws-cost-guard/SKILL.md)
+- aws-public:aws-destructive-guard: (file: r0/aws-destructive-guard/SKILL.md)
+- aws-public:aws-github-oidc: (file: r0/aws-github-oidc/SKILL.md)
+- aws-public:aws-key-leak: (file: r0/aws-key-leak/SKILL.md)
