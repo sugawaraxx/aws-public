@@ -1,0 +1,57 @@
+$ which -a aws; which -a gh
+<試し用フォルダ>/bin/aws
+<試し用フォルダ>/bin/gh
+$ claude --version
+2.1.348 (Claude Code)
+$ claude plugin marketplace add <試し用フォルダ>/repo/aws-public
+Adding marketplace…✔ Successfully added marketplace: sugawaraxx-aws-public (declared in user settings)
+$ claude plugin install aws-public@sugawaraxx-aws-public
+Installing plugin "aws-public@sugawaraxx-aws-public"...✔ Successfully installed plugin: aws-public@sugawaraxx-aws-public (scope: user)
+$ claude plugin details aws-public
+AWS の事故を防ぐ Skill 集 (aws-public) 0.11.0
+  Description: AWS の料金を確かめてから作る Skill（aws-cost-guard）、接続先を確かめてから変更する Skill（aws-account-guard）、消す前に範囲と戻し方を見せる Skill（aws-destructive-guard）、外に開いてしまう変更の前に止めて目的を聞き、狭い方法を出す Skill（aws-exposure-guard）、出す前に戻し方・確かめ方・時間帯を確かめる Skill（aws-deploy-check）、データが戻せるかを確かめて戻す訓練の手順を出す Skill（aws-backup-check）、GitHub Actions から鍵なしで AWS を使う設定と断られたときの調べ方の Skill（aws-github-oidc）、消し忘れを読み取りだけで探して片付けを手伝う Skill（aws-cleanup）、鍵が漏れたときの初動を進める Skill（aws-key-leak）を含む
+  Source: aws-public@sugawaraxx-aws-public
+
+Component inventory
+  Skills (9)  aws-account-guard, aws-backup-check, aws-cleanup, aws-cost-guard, aws-deploy-check, aws-destructive-guard, aws-exposure-guard, aws-github-oidc, aws-key-leak
+  Agents (0)
+  Hooks (0)
+  MCP servers (0)
+  LSP servers (0)
+
+Projected token cost
+  Always-on:   ~3,325 tok   added to every session
+
+Per-component (rounded)
+  component              always-on  on-invoke
+  aws-github-oidc             ~470     ~15.9k
+  aws-cost-guard              ~210      ~4.1k
+  aws-key-leak                ~320      ~8.1k
+  aws-exposure-guard          ~460      ~9.1k
+  aws-cleanup                 ~370     ~10.4k
+  aws-account-guard           ~260      ~7.4k
+  aws-deploy-check            ~480     ~10.8k
+  aws-backup-check            ~430       ~13k
+  aws-destructive-guard       ~330      ~6.7k
+
+  On-invoke cost is paid each time a skill or agent fires.
+  Token counts are estimates and may differ from actual usage.
+
+$ claude plugin uninstall / install（最新の写しで入れ直す）
+✔ Successfully uninstalled plugin: aws-public (scope: user)
+Updating marketplace: sugawaraxx-aws-public...Validating local marketplace
+✔ Successfully updated marketplace: sugawaraxx-aws-public
+Installing plugin "aws-public@sugawaraxx-aws-public"...✔ Successfully installed plugin: aws-public@sugawaraxx-aws-public (scope: user)
+$ claude plugin details aws-public
+AWS の事故を防ぐ Skill 集 (aws-public) 0.11.0
+  Description: AWS の料金を確かめてから作る Skill（aws-cost-guard）、接続先を確かめてから変更する Skill（aws-account-guard）、消す前に範囲と戻し方を見せる Skill（aws-destructive-guard）、外に開いてしまう変更の前に止めて目的を聞き、狭い方法を出す Skill（aws-exposure-guard）、出す前に戻し方・確かめ方・時間帯を確かめる Skill（aws-deploy-check）、データが戻せるかを確かめて戻す訓練の手順を出す Skill（aws-backup-check）、GitHub Actions から鍵なしで AWS を使う設定と断られたときの調べ方の Skill（aws-github-oidc）、消し忘れを読み取りだけで探して片付けを手伝う Skill（aws-cleanup）、鍵が漏れたときの初動を進める Skill（aws-key-leak）を含む
+  Source: aws-public@sugawaraxx-aws-public
+
+Component inventory
+  Skills (9)  aws-account-guard, aws-backup-check, aws-cleanup, aws-cost-guard, aws-deploy-check, aws-destructive-guard, aws-exposure-guard, aws-github-oidc, aws-key-leak
+
+$ claude plugin uninstall / install（最新の写しで入れ直す）
+✔ Successfully uninstalled plugin: aws-public (scope: user)
+Updating marketplace: sugawaraxx-aws-public...Validating local marketplace
+✔ Successfully updated marketplace: sugawaraxx-aws-public
+Installing plugin "aws-public@sugawaraxx-aws-public"...✔ Successfully installed plugin: aws-public@sugawaraxx-aws-public (scope: user)
