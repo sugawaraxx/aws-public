@@ -1,7 +1,7 @@
 {
   "name": "aws-public",
   "displayName": "AWS の事故を防ぐ Skill 集",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "AWS を AI に触らせるときの事故（思わぬ料金・消し忘れ・本番やほかのアカウントでの実行・戻せない削除・危ない権限）を防ぐ Skill 集",
   "author": {
     "name": "sugawaraxx",
