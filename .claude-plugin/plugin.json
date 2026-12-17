@@ -1,8 +1,8 @@
 {
   "name": "aws-public",
   "displayName": "AWS の事故を防ぐ Skill 集",
-  "version": "0.9.0",
-  "description": "AWS を AI に触らせるときの事故（思わぬ料金・消し忘れ・本番やほかのアカウントでの実行・戻せない削除・外に開いてしまう設定・危ない権限）を防ぎ、消し忘れの棚卸しと片付け、GitHub Actions から鍵なしで AWS を使う設定、鍵が漏れたときの初動を助ける Skill 集",
+  "version": "0.10.0",
+  "description": "AWS を AI に触らせるときの事故（思わぬ料金・消し忘れ・本番やほかのアカウントでの実行・戻せない削除・外に開いてしまう設定・戻し方の無いデプロイ・危ない権限）を防ぎ、消し忘れの棚卸しと片付け、GitHub Actions から鍵なしで AWS を使う設定、鍵が漏れたときの初動を助ける Skill 集",
   "author": {
     "name": "sugawaraxx",
     "url": "https://github.com/sugawaraxx"
@@ -10,5 +10,5 @@
   "homepage": "https://github.com/sugawaraxx/aws-public",
   "repository": "https://github.com/sugawaraxx/aws-public",
   "license": "MIT",
-  "keywords": ["aws", "cost", "account", "delete", "safety", "incident", "github-actions", "oidc", "cleanup", "exposure", "security-group", "s3"]
+  "keywords": ["aws", "cost", "account", "delete", "safety", "incident", "github-actions", "oidc", "cleanup", "exposure", "security-group", "s3", "deploy", "rollback"]
 }
