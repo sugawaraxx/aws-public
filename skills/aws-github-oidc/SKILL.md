@@ -30,7 +30,7 @@ GitHub Actions から AWS を使うときは、長く使えるアクセスキー
 この Skill での当てはめ方は次のとおり。
 
 - **OIDC プロバイダー・ロール・信頼ポリシー・ロールの権限を作る・変える** のは、AWS の外（GitHub）から借りられる入り口を作る変更なので、「本番への変更」として扱う。本番か検証かにかかわらず、aws-account-guard の手順で接続先を確かめて見せ、了承を取ってから実行する。作るときのコマンドは全部を1つの確認に並べ、1回だけ了承を取る（作る手順の 4）
-- **信頼ポリシーを書き換える**（`aws iam update-assume-role-policy`）と、**すでにあるロールの権限を書き換える**（同じ名前での `put-role-policy`）は、今のものが渡した文書に置き換わるので、「消す・上書きする操作」にも当たる。接続先 → 今の中身と変わるところ（差分）・戻し方の順に1つの確認にまとめ、了承の取り方は aws-destructive-guard の形（ロールの名前を打ってもらう）にする。この1回の了承で、本番への変更の了承も済んだものとする
+- **信頼ポリシーを書き換える**（`aws iam update-assume-role-policy`）と、**すでにあるロールの権限を書き換える**（同じ名前での `put-role-policy`）は、今のものが渡した文書に置き換わるので、「消す・上書きする操作」にも当たる。接続先 → 今の中身と変わるところ（差分）→ 控えの場所と戻すコマンドの順に1つの確認にまとめ、了承の取り方は aws-destructive-guard の形（ロールの名前を打ってもらう）にする。控えの場所か戻すコマンドが無い確認では、書き換えない（「直し方を出す」）。この1回の了承で、本番への変更の了承も済んだものとする
 - **料金**: AWS の説明では、IAM と AWS STS は追加の料金がかからない。プロバイダーとロールを作るだけなら aws-cost-guard の確認は挟まない。ワークフローがデプロイするリソースの料金は、そのリソースを作るときに aws-cost-guard で見る
 - **移ったあとの古いアクセスキーを消す・止める** のは aws-destructive-guard の手順を通す。その鍵が漏れていた・漏れた疑いがあるなら、先に aws-key-leak の手順に移る
 - 接続先を確かめる手順は aws-account-guard に従う
@@ -409,12 +409,28 @@ aws cloudtrail lookup-events --region <ワークフローの aws-region> \
 
 ### 直し方を出す（了承を取ってから書き換える）
 
-ずれを確かめたら、次の順で進める。
+ずれを確かめたら、次の順で進める。確認を出す前に、控えを実際に書き終えておく。
 
 1. 直した信頼ポリシーを手元のファイル（例: `trust.json`）に作る。直すのはずれていた所だけにし、条件をゆるめない
-2. 今の信頼ポリシーを、Git に入らない場所のファイルに控える（戻すときに使う）。控えの中にはアカウント ID が入るので、Git に入れない
+2. 今の信頼ポリシーを、Git に入らない場所のファイルに控える（戻すときに使う）。控えは、AWS の返答を伏せずにそのまま書く（12桁を伏せると、戻すときに使えない）。そのため、控えの中身を画面に出さない。書いたら、Git に入らないことと、空でないことを確かめる
+
+   ```bash
+   # 控える（画面には出さない）
+   aws iam get-role --role-name <ロール名> --query 'Role.AssumeRolePolicyDocument' --output json > <Git に入らない場所>/<ロール名>-trust-before.json
+   # Git に入らないか（何も出なければ Git に入る場所なので、別の場所にする）と、中身があるか
+   git check-ignore <控えのファイル>; test -s <控えのファイル> && echo ok
+   ```
+
+   ロールの権限（`put-role-policy`）を書き換えるときは、同じように今の権限を控える（`aws iam get-role-policy --role-name <ロール名> --policy-name <ポリシー名> --query PolicyDocument --output json > <控え>`）
 3. 今と直したものの差分を見せる
 4. 接続先 → 差分 → 戻し方を1つの確認にまとめ、ロールの名前を打ってもらってから書き換える
+
+確認の「■ 戻し方」には、次の2つを必ず並べる。1つでも欠けたら、確認を出さず、書き換えない。
+
+- **控えの場所**: 手順 2 で実際に書いたファイルの場所。これから控える、という書き方にしない。手元のフルパスは利用者の名前が入るので、`~/` などに縮める
+- **戻すコマンド**: 控えのファイルを指した、そのまま打てるコマンド（信頼ポリシーなら `update-assume-role-policy`、権限なら同じポリシーの名前での `put-role-policy`）。`<控え>` のような置き換えの印を残さない
+
+控えが書けなかった（`get-role` が断られた、Git に入らない場所が無い、など）ときは、書き換えに進まず、そう伝えて止まる。控えなしで書き換えてよいかを聞いて進めることもしない。
 
 ```
 ■ 接続先
@@ -429,8 +445,8 @@ aws cloudtrail lookup-events --region <ワークフローの aws-region> \
   aud と Principal は変えません
 
 ■ 戻し方
-  今の信頼ポリシーを <Git に入らない場所>/example-deploy-trust-before.json に控えました。
-  aws iam update-assume-role-policy --role-name example-deploy --policy-document file://<控え> で戻せます。
+  控えの場所    ~/aws-backups/example-deploy-trust-before.json（書き換える前の信頼ポリシー。Git に入らないことを確かめた）
+  戻すコマンド  aws iam update-assume-role-policy --role-name example-deploy --policy-document file://~/aws-backups/example-deploy-trust-before.json
 
 ■ 実行するコマンド
   aws iam update-assume-role-policy --role-name example-deploy --policy-document file://trust.json
@@ -454,6 +470,7 @@ aws cloudtrail lookup-events --region <ワークフローの aws-region> \
 - 接続先を確かめず、了承を取らずに、OIDC プロバイダー・ロール・信頼ポリシー・ロールの権限を作る・変える
 - 信頼ポリシーに `sub` の条件を入れない、`sub` を `repo:*`・`*` のように誰でも借りられる形にする、持ち主やリポジトリの部分にワイルドカードを使う
 - 原因を確かめないまま、通すために `sub` を広げる・条件を外す
+- 信頼ポリシーやロールの権限を書き換える確認に、控えの場所と戻すコマンドを並べない。控えを書く前に確認を出す。控えを取らずに書き換える
 - デプロイ用のロールに、`pull_request` の `sub` を許す。`pull_request_target` のワークフローにロールを渡す
 - ロールに `AdministratorAccess`・`PowerUserAccess`・`iam:*` を付ける。複数のリポジトリや目的で1つのロールを共用する
 - ワークフローにアクセスキーの入力を書く。GitHub Secrets に鍵を置くよう勧める
