@@ -19,11 +19,12 @@ Claude Code や Codex に AWS を操作させるときの事故（思わぬ料�
 | `aws-github-oidc` | GitHub Actions から AWS を使うときに、長く使える鍵を GitHub Secrets に置かず、OIDC でロールを借りる形を正しい順で作ります（OIDC プロバイダー → 信頼ポリシーの `aud` と `sub` → 必要な分だけの権限 → ワークフロー）。`Not authorized to perform sts:AssumeRoleWithWebIdentity` で断られたときは、リポジトリの移動・名前の変更、Environment、ブランチ、`aud`、`id-token: write` などの順にずれを調べ、今の信頼ポリシーと実際の `sub` を確かめてから直し方を出します |
 | `aws-cleanup` | 止め忘れ・消し忘れたまま料金がかかり続けているもの（`DeleteAfter` を過ぎたもの、どこにも付いていない EBS、使っていない Elastic IP、止めたままの EC2・RDS、古いスナップショット・AMI、通信の無いロードバランサー・NAT Gateway、保持期間が無期限のログなど）を、読み取りだけで全リージョンから探します。「何が・どこに・いつから・月いくらくらい・誰が作ったか」の一覧にし、AI が作ったもの（`CreatedBy=ai-agent`）の片付けの候補、残したほうがよいかもしれないもの、人が作った確かめてほしいものに分けます。消すのは aws-destructive-guard を通して1つずつです |
 | `aws-change-log` | AWS の状態を変える操作をした作業の最後に、何をしたかの一覧を渡します。日時・接続先（アカウントの末尾4桁・リージョン・本番か検証か）・実行した変更のコマンド（秘密の値は伏せる）・成功か失敗か・作った・変えた・消したものの ID と ARN（アカウント ID は伏せる）・付けたタグ・戻し方と片付け方・了承を取った確認を並べ、作業の最後に読み取りで今の状態を確かめます。AI の一覧は手元の控えで、正は CloudTrail なので、イベント履歴で照らし合わせる読み取りのコマンドを添えます。既定は会話に見せるだけで、ファイルに残すときは `git check-ignore` で Git に入らない場所かを確かめてから書きます |
+| `aws-bill-spike` | AWS の請求が急に増えた・予算の通知が来たときの初動を進めます。請求のページ・Cost Explorer の画面・Cost Anomaly Detection・Budgets の通知の中身など、料金のかからない見方を先に勧め、料金のかかる Cost Explorer の API は回数と金額を見せて了承を取ってから使います。日別・サービス別・リージョン別・使用量の種類別に「何が・いつから・どこで」増えたかを読み取りだけで絞り込み、増えた所のリソースを当てはめて、原因の候補（止め忘れ・NAT Gateway とデータ転送・ログ・知らないリージョンのリソースや鍵・デプロイの失敗の繰り返し・無料枠やクレジットの終わり）と止め方の候補を並べます。知らないリソースがあれば鍵の漏れを疑って aws-key-leak の順に移り、止める・消すのはそれぞれの確認を通して1つずつ行います。請求の数字の時間差と、AWS サポート（アカウントと請求の問い合わせは無料）への連絡の方法も示します |
 | `aws-key-leak` | アクセスキーを GitHub・チャット・ログなどに出してしまったときの初動を、正しい順で進めます。鍵の特定（ID は末尾4桁だけ）→ 了承を取ってから鍵を止める → CloudTrail・全リージョンのリソース・請求を読み取りだけで調べる → AWS の通知と隔離のポリシーの確かめ → 不正なものを aws-destructive-guard を通して消す → 短い時間だけ効く認証への切り替え → Git の後片付け、の順です。秘密のキーは表示も記録もしません |
 
-中身は `skills/<Skill 名>/SKILL.md` にあります（[aws-cost-guard](skills/aws-cost-guard/SKILL.md)・[aws-account-guard](skills/aws-account-guard/SKILL.md)・[aws-destructive-guard](skills/aws-destructive-guard/SKILL.md)・[aws-exposure-guard](skills/aws-exposure-guard/SKILL.md)・[aws-deploy-check](skills/aws-deploy-check/SKILL.md)・[aws-backup-check](skills/aws-backup-check/SKILL.md)・[aws-alerts-starter](skills/aws-alerts-starter/SKILL.md)・[aws-data-placement](skills/aws-data-placement/SKILL.md)・[aws-github-oidc](skills/aws-github-oidc/SKILL.md)・[aws-cleanup](skills/aws-cleanup/SKILL.md)・[aws-change-log](skills/aws-change-log/SKILL.md)・[aws-key-leak](skills/aws-key-leak/SKILL.md)）。
+中身は `skills/<Skill 名>/SKILL.md` にあります（[aws-cost-guard](skills/aws-cost-guard/SKILL.md)・[aws-account-guard](skills/aws-account-guard/SKILL.md)・[aws-destructive-guard](skills/aws-destructive-guard/SKILL.md)・[aws-exposure-guard](skills/aws-exposure-guard/SKILL.md)・[aws-deploy-check](skills/aws-deploy-check/SKILL.md)・[aws-backup-check](skills/aws-backup-check/SKILL.md)・[aws-alerts-starter](skills/aws-alerts-starter/SKILL.md)・[aws-data-placement](skills/aws-data-placement/SKILL.md)・[aws-github-oidc](skills/aws-github-oidc/SKILL.md)・[aws-cleanup](skills/aws-cleanup/SKILL.md)・[aws-change-log](skills/aws-change-log/SKILL.md)・[aws-bill-spike](skills/aws-bill-spike/SKILL.md)・[aws-key-leak](skills/aws-key-leak/SKILL.md)）。
 
-12 の Skill は、確認を挟む場面を「本番への変更」「外に開く変更」「消す・上書きする操作」「料金がかかる操作」の4つに絞っています。外に開く変更は、閉じるまでに読まれたデータを取り消せないので、本番か検証か、料金がかかるかにかかわらず確認を挟みます。1つの頼みごとに複数の場面が当たるとき（本番のバケットを消して作り直す、など）は、接続先 → 外に開く範囲 → 消える範囲と戻せるか → 料金の順に並べた確認を1回だけ出します。本番へのデプロイも場面を増やさず、本番への変更の確認の中に戻し方・確かめ方・時間帯を並べます。戻す訓練も、料金がかかる操作の確認の中に、戻す先・照らし合わせる値・片付け方を並べます。通知を作るのも、料金がかかる操作の確認の中に、作る通知・届け先・テストの通知を並べます。データの置き場所を作るのも、料金がかかる操作の確認の中に、置くデータの種類と置き方（暗号化・公開しない・保存期間・名前やログ・リージョン・バックアップ）を並べます。変更の記録は、読み取りと書き出しだけなので確認を挟みません。
+13 の Skill は、確認を挟む場面を「本番への変更」「外に開く変更」「消す・上書きする操作」「料金がかかる操作」の4つに絞っています。外に開く変更は、閉じるまでに読まれたデータを取り消せないので、本番か検証か、料金がかかるかにかかわらず確認を挟みます。1つの頼みごとに複数の場面が当たるとき（本番のバケットを消して作り直す、など）は、接続先 → 外に開く範囲 → 消える範囲と戻せるか → 料金の順に並べた確認を1回だけ出します。本番へのデプロイも場面を増やさず、本番への変更の確認の中に戻し方・確かめ方・時間帯を並べます。戻す訓練も、料金がかかる操作の確認の中に、戻す先・照らし合わせる値・片付け方を並べます。通知を作るのも、料金がかかる操作の確認の中に、作る通知・届け先・テストの通知を並べます。データの置き場所を作るのも、料金がかかる操作の確認の中に、置くデータの種類と置き方（暗号化・公開しない・保存期間・名前やログ・リージョン・バックアップ）を並べます。変更の記録は、読み取りと書き出しだけなので確認を挟みません。請求が跳ねたときの調べ物も場面を増やさず、料金のかかる Cost Explorer の API を使うときだけ料金の確認を1回挟み、止める・消すのはそれぞれの確認を通します。
 
 ## まず入れる3つと、Skill より先にやること
 
@@ -46,9 +47,9 @@ Skill は AI への指示なので、AI が読み飛ばすことがあります�
 | 2 | `aws-destructive-guard` | 思ったより広い範囲を消す、戻せないと知らずに消す |
 | 3 | `aws-cost-guard` | 見積もりを見ずに料金のかかるものを作る、止め忘れる |
 
-鍵が漏れたときの初動の `aws-key-leak` は、事故が起きたときに使う Skill です。慌てているときに入れ忘れないよう、上の3つと一緒に入れておくことを勧めます。GitHub Actions から AWS を使うなら、`aws-github-oidc` も入れてください。「つながらない」「見られない」を AI に直させることがあるなら、外に開く変更の前に止める `aws-exposure-guard` も入れてください。AI に作る作業を任せているなら、消し忘れを探して片付ける `aws-cleanup` も勧めます。AI にデプロイを任せるなら、出す前に戻し方と時間帯を確かめる `aws-deploy-check` も入れてください。バックアップを有効にしたまま戻したことが無いなら、本当に戻せるかを確かめて戻す訓練をする `aws-backup-check` を勧めます。作ったアプリが止まっても気づける通知が無いなら、最低限の通知を作る `aws-alerts-starter` を勧めます。個人の情報や決済の情報を AWS に置くなら、置く前に置き方を決める `aws-data-placement` も入れてください。AI に変更を任せるなら、作業の最後に変更の一覧と戻し方を渡す `aws-change-log` も入れてください。aws-cost-guard が作るときに付けるタグで、AI が作ったものを見分けます。信頼ポリシーと権限の例は [policies/github-oidc](policies/github-oidc/README.md) にあります。
+鍵が漏れたときの初動の `aws-key-leak` と、請求が急に増えたときの初動の `aws-bill-spike` は、事故が起きたときに使う Skill です。慌てているときに入れ忘れないよう、上の3つと一緒に入れておくことを勧めます。GitHub Actions から AWS を使うなら、`aws-github-oidc` も入れてください。「つながらない」「見られない」を AI に直させることがあるなら、外に開く変更の前に止める `aws-exposure-guard` も入れてください。AI に作る作業を任せているなら、消し忘れを探して片付ける `aws-cleanup` も勧めます。AI にデプロイを任せるなら、出す前に戻し方と時間帯を確かめる `aws-deploy-check` も入れてください。バックアップを有効にしたまま戻したことが無いなら、本当に戻せるかを確かめて戻す訓練をする `aws-backup-check` を勧めます。作ったアプリが止まっても気づける通知が無いなら、最低限の通知を作る `aws-alerts-starter` を勧めます。個人の情報や決済の情報を AWS に置くなら、置く前に置き方を決める `aws-data-placement` も入れてください。AI に変更を任せるなら、作業の最後に変更の一覧と戻し方を渡す `aws-change-log` も入れてください。aws-cost-guard が作るときに付けるタグで、AI が作ったものを見分けます。信頼ポリシーと権限の例は [policies/github-oidc](policies/github-oidc/README.md) にあります。
 
-Claude Code では、下の手順でプラグインを入れると 12 の Skill がすべて入ります。Codex では 12 ともリンクしてください。
+Claude Code では、下の手順でプラグインを入れると 13 の Skill がすべて入ります。Codex では 13 ともリンクしてください。
 
 ## インストール
 
@@ -86,6 +87,7 @@ ln -s ~/aws-public/skills/aws-key-leak ~/.agents/skills/aws-key-leak
 ln -s ~/aws-public/skills/aws-github-oidc ~/.agents/skills/aws-github-oidc
 ln -s ~/aws-public/skills/aws-cleanup ~/.agents/skills/aws-cleanup
 ln -s ~/aws-public/skills/aws-change-log ~/.agents/skills/aws-change-log
+ln -s ~/aws-public/skills/aws-bill-spike ~/.agents/skills/aws-bill-spike
 ```
 
 確認の方法・アップデート・アンインストールは [docs/導入手順.md](docs/導入手順.md) にあります。
