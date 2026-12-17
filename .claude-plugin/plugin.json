@@ -1,8 +1,8 @@
 {
   "name": "aws-public",
   "displayName": "AWS の事故を防ぐ Skill 集",
-  "version": "0.13.0",
-  "description": "AWS を AI に触らせるときの事故（思わぬ料金・消し忘れ・本番やほかのアカウントでの実行・戻せない削除・外に開いてしまう設定・戻し方の無いデプロイ・戻したことの無いバックアップ・誰も気づかない障害・雑に置かれた個人の情報や決済の情報・危ない権限）を防ぎ、データが戻せるかの確かめと戻す訓練、最低限の通知づくり、データの種類に合わせた置き場所の決め方、消し忘れの棚卸しと片付け、GitHub Actions から鍵なしで AWS を使う設定、鍵が漏れたときの初動を助ける Skill 集",
+  "version": "0.14.0",
+  "description": "AWS を AI に触らせるときの事故（思わぬ料金・消し忘れ・本番やほかのアカウントでの実行・戻せない削除・外に開いてしまう設定・戻し方の無いデプロイ・戻したことの無いバックアップ・誰も気づかない障害・雑に置かれた個人の情報や決済の情報・あとから追えない変更・危ない権限）を防ぎ、データが戻せるかの確かめと戻す訓練、最低限の通知づくり、データの種類に合わせた置き場所の決め方、消し忘れの棚卸しと片付け、AI がした変更の記録と戻し方、GitHub Actions から鍵なしで AWS を使う設定、鍵が漏れたときの初動を助ける Skill 集",
   "author": {
     "name": "sugawaraxx",
     "url": "https://github.com/sugawaraxx"
@@ -10,5 +10,5 @@
   "homepage": "https://github.com/sugawaraxx/aws-public",
   "repository": "https://github.com/sugawaraxx/aws-public",
   "license": "MIT",
-  "keywords": ["aws", "cost", "account", "delete", "safety", "incident", "github-actions", "oidc", "cleanup", "exposure", "security-group", "s3", "deploy", "rollback", "backup", "restore", "alerts", "cloudwatch", "sns", "data", "encryption", "kms", "retention", "pii"]
+  "keywords": ["aws", "cost", "account", "delete", "safety", "incident", "github-actions", "oidc", "cleanup", "exposure", "security-group", "s3", "deploy", "rollback", "backup", "restore", "alerts", "cloudwatch", "sns", "data", "encryption", "kms", "retention", "pii", "cloudtrail", "change-log", "audit"]
 }
