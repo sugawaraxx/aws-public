@@ -44,7 +44,7 @@ AWS に料金が発生する操作は、実行する前に見積もりを見せ�
 
 記憶にある単価で答えない。料金は改定され、リージョンでも違う。次の順に確かめ、使った情報源を見積もりに書く。
 
-1. **AWS Price List Query API**（AWS の認証情報があるとき）。エンドポイントは `us-east-1` などに限られるので `--region` を付ける。対象のリージョンは `regionCode` の条件で絞る。
+1. **AWS Price List Query API**（AWS の認証情報があり、`pricing:GetProducts` の権限があるとき。`ViewOnlyAccess` には入っていないので、断られたら次の方法に進む）。エンドポイントは `us-east-1` などに限られるので `--region` を付ける。対象のリージョンは `regionCode` の条件で絞る。
 
    ```bash
    aws pricing get-products --region us-east-1 --service-code AmazonEC2 \
@@ -144,6 +144,8 @@ AWS の認証情報があるときは、作る前に予算が設定されてい�
 ```bash
 aws budgets describe-budgets --account-id "$(aws sts get-caller-identity --query Account --output text)"
 ```
+
+権限が足りずに断られたら（読み取りだけの管理ポリシー `ViewOnlyAccess` には AWS Budgets の参照が入っていない）、「予算を確かめられなかった」と書いて先へ進み、予算と通知が設定されているかを利用者に聞く。
 
 予算が 1 つも無ければ、作る前に AWS Budgets で月の予算とメールの通知を設定するよう勧める。予算を作ることも設定の変更なので、利用者が了承してから行う。アカウント ID は画面やログにそのまま出さない。
 
