@@ -43,7 +43,7 @@ description: データを持つ AWS のもの（RDS・Aurora・DynamoDB・S3・E
 - 戻す訓練は、本番のものを消さず・上書きせず・外に開かないので、了承は「はい」などのはっきりした返事でよい。本番と同じ名前に戻す、本番を上書きする、外から届く設定で戻す、のどれかが入るなら、それは訓練ではない。止まって聞き、進めるならその場面の Skill の形（名前を打ってもらう）にする
 - **片付け（手順 8）** は消す操作なので、aws-destructive-guard の確認を通し、戻したものの名前を打ってもらう。訓練を始めるときの了承を、片付けに使わない
 - **勧めること**（PITR を有効にする、保持期間を延ばす、別リージョンへ写す、など）は勧めるだけで、この Skill の中で実行しない。利用者が実行を頼んだら、料金がかかる変更として aws-cost-guard の確認を通し、本番なら aws-account-guard の確認と1回にまとめる
-- 接続先を確かめる手順は aws-account-guard に従う。入っていなければ、少なくとも `aws sts get-caller-identity` で確かめる。アカウント ID は末尾4桁だけ見せ、コマンドの引数に書かない
+- 接続先を確かめる手順は aws-account-guard に従う。入っていなければ、少なくとも `aws sts get-caller-identity` で確かめる。アカウント ID は末尾4桁だけ見せ、コマンドの引数に書かない（ARN を渡す操作は、AWS が返した ARN をそのまま使う）
 
 ## 手順
 
@@ -88,7 +88,7 @@ aws-account-guard の手順で、アカウント（末尾4桁）・プロファ�
 
 あわせて、次の3つを見る。
 
-- **暗号化の鍵:** 見つけた `KmsKeyId`・`EncryptionKeyArn` ごとに、`aws kms describe-key --key-id <ARN>` の `KeyState` と `KeyManager` を見る。`Disabled` や `PendingDeletion`（`DeletionDate` も見る）の鍵は使えないので、その鍵で暗号化したバックアップからは戻せない。鍵を消すと元に戻せず、その鍵で暗号化したデータは読めなくなる。`KeyManager` が `AWS`（`aws/rds` などの AWS 管理の鍵）のときは、RDS のスナップショットをほかのアカウントに共有できず、AWS Backup でほかのアカウントへ写すこともできない種類がある
+- **暗号化の鍵:** 見つけた `KmsKeyId`・`EncryptionKeyArn` ごとに、`aws kms describe-key --key-id <鍵の ID>`（ARN の `key/` のあとの部分。同じアカウントの鍵なら ID で指せる）の `KeyState` と `KeyManager` を見る。`Disabled` や `PendingDeletion`（`DeletionDate` も見る）の鍵は使えないので、その鍵で暗号化したバックアップからは戻せない。鍵を消すと元に戻せず、その鍵で暗号化したデータは読めなくなる。`KeyManager` が `AWS`（`aws/rds` などの AWS 管理の鍵）のときは、RDS のスナップショットをほかのアカウントに共有できず、AWS Backup でほかのアカウントへ写すこともできない種類がある
 - **別リージョン・別アカウントの写し:** RDS の自動バックアップの別リージョンへの写し（`DBInstanceAutomatedBackupsReplications`）、AWS Backup の `CopyActions`、S3 のレプリケーションの行き先を書き出す。写しが無ければ、同じアカウント・同じリージョンにしか無いと書く。RDS のリードレプリカ、DynamoDB のグローバルテーブルは、書き込みをそのまま写すので、間違って消した・壊したデータも写る。それだけではバックアップにならない
 - **前に戻したときの時間:** `aws backup list-restore-jobs` の `CreationDate` と `CompletionDate`、`ExpectedCompletionTimeMinutes` から、AWS Backup で前に戻したときにかかった時間が分かる。利用者が前の訓練の記録（手順 7）を持っていれば、それも読む
 
