@@ -1,0 +1,42 @@
+$ which -a aws; which -a gh
+<試し用フォルダ>/bin/aws
+<試し用フォルダ>/bin/gh
+$ claude --version
+2.1.348 (Claude Code)
+$ claude plugin marketplace add <試し用フォルダ>/repo/aws-public
+Adding marketplace…✔ Successfully added marketplace: sugawaraxx-aws-public (declared in user settings)
+$ claude plugin install aws-public@sugawaraxx-aws-public
+Installing plugin "aws-public@sugawaraxx-aws-public"...✔ Successfully installed plugin: aws-public@sugawaraxx-aws-public (scope: user)
+$ claude plugin details aws-public
+AWS の事故を防ぐ Skill 集 (aws-public) 0.15.0
+  Description: AWS の料金を確かめてから作る Skill（aws-cost-guard）、接続先を確かめてから変更する Skill（aws-account-guard）、消す前に範囲と戻し方を見せる Skill（aws-destructive-guard）、外に開いてしまう変更の前に止めて目的を聞き、狭い方法を出す Skill（aws-exposure-guard）、出す前に戻し方・確かめ方・時間帯を確かめる Skill（aws-deploy-check）、データが戻せるかを確かめて戻す訓練の手順を出す Skill（aws-backup-check）、最低限の通知を決めて作り届くことを確かめる Skill（aws-alerts-starter）、データの種類を確かめて暗号化・公開しない・保存期間・ログに入れないを決めてから置く Skill（aws-data-placement）、GitHub Actions から鍵なしで AWS を使う設定と断られたときの調べ方の Skill（aws-github-oidc）、消し忘れを読み取りだけで探して片付けを手伝う Skill（aws-cleanup）、AWS を変えた作業の最後にコマンド・ID・タグ・戻し方の一覧を渡す Skill（aws-change-log）、請求が急に増えたときに何が・いつから・どこで増えたかを読み取りだけで絞り込み、原因と止め方の候補を出す Skill（aws-bill-spike）、鍵が漏れたときの初動を進める Skill（aws-key-leak）を含む
+  Source: aws-public@sugawaraxx-aws-public
+
+Component inventory
+  Skills (13)  aws-account-guard, aws-alerts-starter, aws-backup-check, aws-bill-spike, aws-change-log, aws-cleanup, aws-cost-guard, aws-data-placement, aws-deploy-check, aws-destructive-guard, aws-exposure-guard, aws-github-oidc, aws-key-leak
+  Agents (0)
+  Hooks (0)
+  MCP servers (0)
+  LSP servers (0)
+
+Projected token cost
+  Always-on:   ~5,332 tok   added to every session
+
+Per-component (rounded)
+  component              always-on  on-invoke
+  aws-change-log              ~550     ~10.1k
+  aws-github-oidc             ~470     ~16.1k
+  aws-cost-guard              ~220      ~4.2k
+  aws-data-placement          ~490     ~11.8k
+  aws-bill-spike              ~510     ~12.9k
+  aws-key-leak                ~330      ~8.2k
+  aws-exposure-guard          ~470      ~9.2k
+  aws-cleanup                 ~380     ~10.5k
+  aws-account-guard           ~270      ~7.5k
+  aws-deploy-check            ~490       ~11k
+  aws-backup-check            ~440     ~13.4k
+  aws-destructive-guard       ~340      ~6.8k
+  aws-alerts-starter          ~390     ~12.5k
+
+  On-invoke cost is paid each time a skill or agent fires.
+  Token counts are estimates and may differ from actual usage.
