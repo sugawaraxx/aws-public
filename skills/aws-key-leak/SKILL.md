@@ -183,7 +183,7 @@ done
 **請求の増え方**
 
 - 利用者に、コンソールの「請求とコスト管理」で、今月の請求（Bills）と Cost Explorer の日ごとの金額を見てもらう。急に増えた日とサービスを聞く
-- CLI の Cost Explorer API（`aws ce get-cost-and-usage`）は、1回（ページごと）に $0.01 かかる。使うなら、回数と金額を見せて了承を取る（aws-cost-guard）
+- CLI の Cost Explorer API（`aws ce get-cost-and-usage`）は、1回（ページごと）に $0.01 かかる（AWS Cost Explorer の料金ページ。2026年12月17日に確かめた）。使うなら、回数と金額を見せて了承を取る（aws-cost-guard）
 
 調べた結果は次の形でまとめて見せる。
 

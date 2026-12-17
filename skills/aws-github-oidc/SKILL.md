@@ -488,5 +488,5 @@ aws cloudtrail lookup-events --region <ワークフローの aws-region> \
 - GitHub: Using OpenID Connect with reusable workflows（https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-with-reusable-workflows）
 - GitHub: REST API の OIDC（https://docs.github.com/en/rest/actions/oidc）
 - GitHub: ワークフローの構文の `permissions` と、GITHUB_TOKEN の権限の決まり方（フォークからの pull request）
-- AWS: IAM ユーザーガイドの Create an OpenID Connect (OIDC) identity provider、Obtain the thumbprint for an OpenID Connect identity provider、Create a role for OpenID Connect federation（GitHub の `sub` の条件の決まり）、IAM and AWS STS quotas、Logging IAM and AWS STS API calls with AWS CloudTrail
+- AWS: IAM ユーザーガイドの What is IAM?（Service cost information: IAM・IAM Identity Center・AWS STS は追加の料金なし）、Create an OpenID Connect (OIDC) identity provider、Obtain the thumbprint for an OpenID Connect identity provider、Create a role for OpenID Connect federation（GitHub の `sub` の条件の決まり）、IAM and AWS STS quotas、Logging IAM and AWS STS API calls with AWS CloudTrail
 - aws-actions/configure-aws-credentials の README（https://github.com/aws-actions/configure-aws-credentials）

@@ -256,7 +256,7 @@ aws-account-guard の手順で、アカウント（末尾4桁）・プロファ�
 - Amazon DynamoDB デベロッパーガイド: Encryption at rest（すべて暗号化、3種類の鍵、切り替えられる、AWS 所有キーは追加の料金なし）、Time to Live（期限から数日のうちに消える、書き込みの容量を使わない）
 - AWS KMS デベロッパーガイド: AWS KMS concepts（カスタマーマネージドキーは月の料金と使った回数の料金、AWS マネージドキーは月の料金なし）、Delete an AWS KMS key（消した鍵で暗号化したデータは読めなくなる）
 - AWS Secrets Manager ユーザーガイド: What is AWS Secrets Manager?（秘密の値の保存とローテーション）。料金のページ: AWS Secrets Manager（シークレットの数と API の呼び出しでかかる）
-- AWS Systems Manager ユーザーガイド: Parameter Store（`SecureString` は KMS で暗号化、標準のパラメータは追加の料金なし、アドバンストは料金がかかる）
+- AWS Systems Manager ユーザーガイド: Parameter Store（`SecureString` は KMS で暗号化、標準のパラメータは追加の料金なし、アドバンストは料金がかかる）。料金のページ: AWS Systems Manager（標準は追加の料金なし、アドバンストは1つ月 $0.05）、AWS KMS（作った鍵は1つ月 $1、AWS マネージドキーと AWS 所有キーは作る・置くのは無料、AWS マネージドキーへの要求は料金がかかる）。どちらも 2026年12月17日に照らし直した
 - Amazon CloudWatch Logs ユーザーガイド: Working with log groups and log streams（既定ではいつまでも残る）、Help protect sensitive log data with masking（データ保護のポリシー）。料金のページ: Amazon CloudWatch（データ保護は調べた量でかかる）
 - Tag Editor ユーザーガイド: Best practices and strategies（タグに個人を特定できる情報や機密の情報を入れない。請求など多くのサービスから見える）
 - AWS データプライバシーの FAQ（中身を置くリージョンは利用者が選び、同意なしにそのリージョンの外へ移したり写したりしない。サービスの提供と法の求めに必要な場合を除く）

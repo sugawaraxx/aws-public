@@ -84,7 +84,8 @@ aws ec2 describe-regions --query 'Regions[].RegionName' --output text
 ■ 料金がかかるもの
   CloudWatch のメトリクスの取得（GetMetricStatistics）約 20 回
     ロードバランサーと NAT Gateway の通信量、S3 の大きさを見るため。
-    毎月 100 万回までは無料枠の内で、超えた分に料金がかかります（CloudWatch の料金ページ）
+    無料枠は API の要求が毎月 100 万回まで（GetMetricData・GetInsightRuleReport・GetMetricWidgetImage は無料枠に入らない）。
+    超えた分に料金がかかります（CloudWatch の料金ページ）
   Cost Explorer は使いません（1回ごとに $0.01 かかるため）。実際の請求はコンソールで見てください
 
 調べてよいですか？
@@ -276,7 +277,8 @@ aws cloudwatch get-metric-statistics --region <バケットのリージョン> -
 - ロググループの既定の保持期間（無期限）とアカウントの保持期間のポリシー: Amazon CloudWatch Logs ユーザーガイド「Working with log groups and log streams」
 - S3 の保存量のメトリクス（1日1回、追加料金なし）: Amazon S3 ユーザーガイド「Metrics and dimensions」「Monitoring metrics with Amazon CloudWatch」。LIST のリクエストの料金: Amazon S3 の料金ページ
 - タグの無いものは `get-resources` で返らない: Resource Groups Tagging API リファレンス「GetResources」
-- CloudWatch の API の料金（`GetMetricData` は無料枠に入らない）: Amazon CloudWatch の料金ページ。Cost Explorer の API（1回 $0.01）: AWS Cost Explorer の料金ページ
+- CloudWatch の API の料金（無料枠は API の要求が毎月 100 万回。`GetMetricData`・`GetInsightRuleReport`・`GetMetricWidgetImage` は無料枠に入らず、いつもかかる。`GetMetricStatistics` は名前では挙がっていないが、無料枠から外すものに入っていない）: Amazon CloudWatch の料金ページ。Cost Explorer の API（ふだんの billing view での問い合わせは1回 $0.01）: AWS Cost Explorer の料金ページ。どちらも 2026年12月17日に料金ページと照らし直した
+- 月を 730 時間（1年の 8,760 時間を12で割った平均）で出すのは、この Skill の決め事。AWS の料金ページの例は 720 時間や 744 時間を使うこともあり、730 時間と決めた公式の説明は見つからなかった
 
 ## してはいけないこと
 

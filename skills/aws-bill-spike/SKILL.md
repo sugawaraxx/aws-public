@@ -94,7 +94,7 @@ API を呼ぶ前に、利用者にコンソールで見てもらう。どれも�
 
 ### 3. Cost Explorer の API で絞る（料金がかかるので確認を取る）
 
-AWS の説明では、Cost Explorer の API は、ページに分かれた1回の問い合わせごとに $0.01 かかる。Cost Anomaly Detection の API（`aws ce get-anomalies` など）も同じ `ce` の API で、料金がかかるかを公式の説明で確かめられなかったので、同じく1回 $0.01 かかるものとして数える。
+AWS の説明では、Cost Explorer の API は、ページに分かれた1回の問い合わせごとに $0.01 かかる（ふだんの請求の見え方、primary billing view で問い合わせたとき）。カスタムの billing view を指定すると、もとにしたものの数だけかかる（1つにつき $0.01）。この Skill では billing view を指定しない。Cost Anomaly Detection の API（`aws ce get-anomalies` など）も同じ `ce` の API で、料金がかかるかを公式の説明で確かめられなかったので、同じく1回 $0.01 かかるものとして数える。
 
 調べる前に、次の形で見せて1回だけ了承を取る。
 
@@ -309,7 +309,7 @@ AWS の説明で確かめたことは次のとおり。
 この Skill の挙動と値は、次のページ（2026年12月17日に確かめた）に基づく。AWS が更新するので、使う前に最新のページで確かめるよう勧める。
 
 - AWS Cost Management ユーザーガイド: Analyzing your costs and usage with AWS Cost Explorer（画面で見るのは無料、API は1回 $0.01、少なくとも24時間に1回新しくなる、今月の分は約24時間）、Enabling Cost Explorer（コンソールで初めて開くと有効になる、API では有効にできない、有効にすると Cost Anomaly Detection の監視と1日1回の通知が作られる）、Filtering and grouping data（リージョン・使用量の種類・使用量の種類のグループ。NAT Gateway の処理量・データ転送のグループ）
-- AWS Cost Explorer の料金ページ（API は1回 $0.01、時間単位の粒度は有効にすると料金がかかる）
+- AWS Cost Explorer の料金ページ（primary billing view での API の問い合わせは1回 $0.01、カスタムの billing view はもとにしたものの数だけ $0.01 ずつ、時間単位の粒度は有効にすると使用量の記録ごとに料金がかかる。Cost Anomaly Detection の API の料金の記載は無い。2026年12月17日に照らし直した）
 - AWS Cost Management ユーザーガイド: Detecting unusual spend with AWS Cost Anomaly Detection（1日に約3回、最大で約24時間の遅れ、新しい監視は24時間、新しいサービスは10日分のデータ、原因の候補はサービス・アカウント・リージョン・使用量の種類）。AWS Cost Anomaly Detection の FAQ（2023年3月27日以降に Cost Explorer を有効にしたアカウントの既定の設定、既定の通知の閾値）
 - AWS Cost Management ユーザーガイド: Managing your costs with AWS Budgets（1日に最大3回、8〜12時間ごと）、Best practices for AWS Budgets（請求のデータは少なくとも1日1回）
 - AWS Billing ユーザーガイド: Viewing your bill（Pending は見込みの額、月が締まるまで請求書ではない）、Understanding unexpected charges（無料枠の終わり、ほかのサービスが起動したものは起動したサービスから消す、使わないリージョンを無効にしてもリソースの料金はかかり続ける）、Getting help with your bills and payments（アカウントと請求のサポートは無料、ケースの作り方、Web か電話、チャットは無い、ルートユーザーか IAM の権限が要る）、Explore AWS services with AWS Free Tier・Choosing a plan・Tracking your AWS Free Tier usage（無料のプランとクレジット、有料のプランはクレジットを使い切ると従量の料金）
