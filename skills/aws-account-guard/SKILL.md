@@ -176,6 +176,7 @@ Skill は AI への指示なので、読み飛ばされることがある。AI �
 - AI は自分で変更用のプロファイルに切り替えない。`AccessDenied` などで変更が断られたら、別のプロファイルや `--profile` を試さずに止まり、「今のプロファイルでは変更できない。変更用のプロファイルでログインし、使うプロファイルを指定してほしい」と伝える
 - 利用者が変更用のプロファイルを指定したら、了承された操作のコマンドに `--profile` で付けて使う。`AWS_PROFILE` や `~/.aws/config` を書き換えない。次の頼みごとで使うかは、改めて利用者に聞く
 - 読み取りだけのロールやポリシーを作る・付けることは IAM の変更なので、AI が勝手に行わない。利用者が自分で作るか、了承を得てから行う
+- AI に作る作業を任せたいと言われたら、変更用のプロファイルを渡す前に、AI が作ったもの（タグ `CreatedBy=ai-agent`）だけ変えられるポリシーを勧める。雛形は `policies/iam/ai-own-resources-only.json`。使うときは、作るコマンドに `CreatedBy=ai-agent` のタグを付ける（付け方は `policies/iam/README.md`）
 
 読み取りだけの権限には、AWS の管理ポリシーが2つある。どちらも AWS が保守し、新しいサービスや操作が出ると更新される（写して作った自分のポリシーは更新されない）。
 
@@ -184,7 +185,7 @@ Skill は AI への指示なので、読み飛ばされることがある。AI �
 | `ViewOnlyAccess`（`arn:aws:iam::aws:policy/job-function/ViewOnlyAccess`） | リソースの一覧と基本的な情報だけ。AWS の説明では、リソースの中身は読めない（S3 は `s3:ListBucket` などの一覧だけで、`s3:Get*` を含まない） | AI が普段使う既定。データの中身を AI に渡したくないとき |
 | `ReadOnlyAccess`（`arn:aws:iam::aws:policy/ReadOnlyAccess`） | 一覧・設定に加えて、データの中身も読める。AWS の説明でも、S3 のバケットや DynamoDB のテーブルのデータを読めると注意している（`s3:Get*`、`dynamodb:Scan`・`Query`・`Get*`、`ssm:Get*`、`logs:Get*` などを含む） | 中身を読ませてよいと決めたアカウントだけ |
 
-- `ViewOnlyAccess` には、この Skill 集が確かめに使う読み取りの一部が入っていない（S3 のバージョニングやライフサイクルの設定、Price List Query API、AWS Budgets の参照など）。その確認が断られたら、「確かめられなかった」と書いて進める（戻せるかを確かめられなければ、戻せないものとして扱う）。必要なら、利用者が `s3:GetBucketVersioning`・`s3:GetLifecycleConfiguration`・`pricing:GetProducts`・`budgets:ViewBudget` などを足したポリシーを自分で付ける
+- `ViewOnlyAccess` には、この Skill 集が確かめに使う読み取りの一部が入っていない（S3 のバージョニングやライフサイクルの設定、Price List Query API、AWS Budgets の参照など）。その確認が断られたら、「確かめられなかった」と書いて進める（戻せるかを確かめられなければ、戻せないものとして扱う）。必要なら、利用者が足りない分を足したポリシーを自分で付ける。雛形は aws-public の `policies/iam/ai-readonly-additions.json` にある（https://github.com/sugawaraxx/aws-public/tree/main/policies/iam 。足すアクションと理由は同じ場所の README.md）
 - どちらのポリシーも、作る・消す・変える操作は含まない
 - 根拠は AWS の説明（IAM ユーザーガイドの「AWS managed policies for job functions」と、AWS Managed Policy Reference の各ポリシーのページ）。中身は AWS が更新するので、付ける前に最新のページで確かめるよう勧める
 
