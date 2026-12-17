@@ -32,12 +32,13 @@ Claude Code の会話の中からは、次の1行でもインストールでき�
 
 ### Codex
 
-リポジトリを clone し、Skill のフォルダを `~/.agents/skills/` にシンボリックリンクで置きます。
+リポジトリを clone し、使う Skill のフォルダを `~/.agents/skills/` にシンボリックリンクで置きます。
 
 ```bash
 git clone https://github.com/sugawaraxx/aws-public.git ~/aws-public
 mkdir -p ~/.agents/skills
 ln -s ~/aws-public/skills/aws-cost-guard ~/.agents/skills/aws-cost-guard
+ln -s ~/aws-public/skills/aws-account-guard ~/.agents/skills/aws-account-guard
 ```
 
 確認の方法・アップデート・アンインストールは [docs/導入手順.md](docs/導入手順.md) にあります。
