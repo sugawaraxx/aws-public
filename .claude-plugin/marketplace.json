@@ -9,7 +9,7 @@
     {
       "name": "aws-public",
       "source": "./",
-      "description": "AWS の料金を確かめてから作る Skill（aws-cost-guard）、接続先を確かめてから変更する Skill（aws-account-guard）、消す前に範囲と戻し方を見せる Skill（aws-destructive-guard）、GitHub Actions から鍵なしで AWS を使う設定と断られたときの調べ方の Skill（aws-github-oidc）、消し忘れを読み取りだけで探して片付けを手伝う Skill（aws-cleanup）、鍵が漏れたときの初動を進める Skill（aws-key-leak）を含む"
+      "description": "AWS の料金を確かめてから作る Skill（aws-cost-guard）、接続先を確かめてから変更する Skill（aws-account-guard）、消す前に範囲と戻し方を見せる Skill（aws-destructive-guard）、外に開いてしまう変更の前に止めて目的を聞き、狭い方法を出す Skill（aws-exposure-guard）、GitHub Actions から鍵なしで AWS を使う設定と断られたときの調べ方の Skill（aws-github-oidc）、消し忘れを読み取りだけで探して片付けを手伝う Skill（aws-cleanup）、鍵が漏れたときの初動を進める Skill（aws-key-leak）を含む"
     }
   ]
 }
