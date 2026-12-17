@@ -11,10 +11,11 @@ Claude Code や Codex に AWS を操作させるときの事故（思わぬ料�
 | `aws-cost-guard` | リソースを作る・大きくする・有料の機能を有効にする前に、公式の料金情報で見積もりを出し、了承を得てから実行します。止め忘れたときにかかり続ける費用と、片付けのコマンドも示します |
 | `aws-account-guard` | AWS に変更を加える前に、つながっているアカウント（ID は末尾4桁だけ）・別名・プロファイル・リージョン・ログインの種類を確かめて見せます。本番なら変更のたびに了承を取り、認証情報が無いときやリージョンのずれを見つけたときは止まって聞きます。普段は読み取りだけのプロファイルで動かすことを勧め、変更用のプロファイルへ自分で切り替えません |
 | `aws-destructive-guard` | AWS のものを消す・上書きする・置き換える前に、消える範囲（件数・名前・大きさ）を読み取りだけで一覧にし、戻せるか（バージョニング・最終スナップショット・PITR・ごみ箱など）を確かめて見せます。試せる手段（`--dryrun`・`terraform plan -destroy`・`cdk diff`・変更セット）を先に使い、消すものの名前を打ってもらってから実行します |
+| `aws-key-leak` | アクセスキーを GitHub・チャット・ログなどに出してしまったときの初動を、正しい順で進めます。鍵の特定（ID は末尾4桁だけ）→ 了承を取ってから鍵を止める → CloudTrail・全リージョンのリソース・請求を読み取りだけで調べる → AWS の通知と隔離のポリシーの確かめ → 不正なものを aws-destructive-guard を通して消す → 短い時間だけ効く認証への切り替え → Git の後片付け、の順です。秘密のキーは表示も記録もしません |
 
-中身は `skills/<Skill 名>/SKILL.md` にあります（[aws-cost-guard](skills/aws-cost-guard/SKILL.md)・[aws-account-guard](skills/aws-account-guard/SKILL.md)・[aws-destructive-guard](skills/aws-destructive-guard/SKILL.md)）。
+中身は `skills/<Skill 名>/SKILL.md` にあります（[aws-cost-guard](skills/aws-cost-guard/SKILL.md)・[aws-account-guard](skills/aws-account-guard/SKILL.md)・[aws-destructive-guard](skills/aws-destructive-guard/SKILL.md)・[aws-key-leak](skills/aws-key-leak/SKILL.md)）。
 
-3つの Skill は、確認を挟む場面を「本番への変更」「消す・上書きする操作」「料金がかかる操作」の3つに絞っています。1つの頼みごとに複数の場面が当たるとき（本番のバケットを消して作り直す、など）は、接続先 → 消える範囲と戻せるか → 料金の順に並べた確認を1回だけ出します。
+4つの Skill は、確認を挟む場面を「本番への変更」「消す・上書きする操作」「料金がかかる操作」の3つに絞っています。1つの頼みごとに複数の場面が当たるとき（本番のバケットを消して作り直す、など）は、接続先 → 消える範囲と戻せるか → 料金の順に並べた確認を1回だけ出します。
 
 ## まず入れる3つと、Skill より先にやること
 
@@ -37,7 +38,9 @@ Skill は AI への指示なので、AI が読み飛ばすことがあります�
 | 2 | `aws-destructive-guard` | 思ったより広い範囲を消す、戻せないと知らずに消す |
 | 3 | `aws-cost-guard` | 見積もりを見ずに料金のかかるものを作る、止め忘れる |
 
-Claude Code では、下の手順でプラグインを入れると3つとも入ります。Codex では3つともリンクしてください。
+鍵が漏れたときの初動の `aws-key-leak` は、事故が起きたときに使う Skill です。慌てているときに入れ忘れないよう、上の3つと一緒に入れておくことを勧めます。
+
+Claude Code では、下の手順でプラグインを入れると4つとも入ります。Codex では4つともリンクしてください。
 
 ## インストール
 
@@ -66,6 +69,7 @@ mkdir -p ~/.agents/skills
 ln -s ~/aws-public/skills/aws-cost-guard ~/.agents/skills/aws-cost-guard
 ln -s ~/aws-public/skills/aws-account-guard ~/.agents/skills/aws-account-guard
 ln -s ~/aws-public/skills/aws-destructive-guard ~/.agents/skills/aws-destructive-guard
+ln -s ~/aws-public/skills/aws-key-leak ~/.agents/skills/aws-key-leak
 ```
 
 確認の方法・アップデート・アンインストールは [docs/導入手順.md](docs/導入手順.md) にあります。
