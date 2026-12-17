@@ -1,6 +1,6 @@
 ---
 name: aws-change-log
-description: AWS の状態を変える操作（作る・変える・消す・止める・タグを付ける・デプロイする）を1つでも実行した作業の最後に、何をしたかの一覧を作って渡す。日時、接続先（アカウントの末尾4桁・リージョン・本番か検証か）、実行した変更のコマンド（秘密の値は伏せる）、結果（成功・失敗）、作った・変えた・消したものの ID と ARN（アカウント ID は伏せる）、付けたタグ、戻し方・片付け方、了承を取った確認の要約を並べ、CloudTrail で照らし合わせる読み取りだけの方法を添える。既定は会話の最後に見せるだけ。ファイルに残すよう頼まれたら、`git check-ignore` で Git に入らない場所かを確かめてから書く。「何をしたかまとめて」「変更の記録を残して」「さっき作ったものの ID は」と言われたときにも使う。Use at the end of any task that changed AWS state, to hand over a list of the change commands, resource IDs, tags, and how to undo them, with read-only CloudTrail lookups to cross-check. 確認の場面は増やさず、記録のために AWS を変えない。
+description: AWS の状態を変える操作（作る・変える・消す・止める・タグを付ける・デプロイする）を実行する作業では、最初の変更のコマンドを実行する前に読み、実行するたびにコマンドと結果を控え、作業の最後に何をしたかの一覧を作って渡す。EC2 やバケットを作る、セキュリティグループのルールを足す、設定を変える、デプロイするなど、変更を頼まれたときは、料金や接続先の確認の Skill と一緒に使う。日時、接続先（アカウントの末尾4桁・リージョン・本番か検証か）、実行した変更のコマンド（秘密の値は伏せる）、結果（成功・失敗）、作った・変えた・消したものの ID と ARN（アカウント ID は伏せる）、付けたタグ、戻し方・片付け方、了承を取った確認の要約を並べ、CloudTrail で照らし合わせる読み取りだけの方法を添える。既定は会話の最後に見せるだけ。ファイルに残すよう頼まれたら、`git check-ignore` で Git に入らない場所かを確かめてから書く。「何をしたかまとめて」「変更の記録を残して」「さっき作ったものの ID は」と言われたときにも使う。Use whenever a task will change AWS state: load it before the first change command, record each change as it runs, and at the end hand over a list of the change commands, resource IDs, tags, and how to undo them, with read-only CloudTrail lookups to cross-check. 確認の場面は増やさず、記録のために AWS を変えない。
 ---
 
 # AI がしたことの記録（aws-change-log）
@@ -18,7 +18,7 @@ AI が AWS で何を変えたかは、作業が終わると会話の中に散ら
 
 ## 対象になる頼みごと
 
-- AWS の状態を変える操作を1つでも実行した作業の終わり。対象になる操作は aws-account-guard の「対象になる操作」と同じ（`create-*`・`delete-*`・`terminate-*`・`stop-*`・`start-*`・`run-*`・`modify-*`・`update-*`・`put-*`・`attach-*`・`authorize-*`・`revoke-*`・`tag-*`、`cdk deploy`・`terraform apply`・`aws cloudformation deploy` など）
+- AWS の状態を変える操作を1つでも実行する作業。最初の変更のコマンドを実行する前に読み、手順 1 のとおり実行するたびに控え、作業の終わりに一覧を出す。対象になる操作は aws-account-guard の「対象になる操作」と同じ（`create-*`・`delete-*`・`terminate-*`・`stop-*`・`start-*`・`run-*`・`modify-*`・`update-*`・`put-*`・`attach-*`・`authorize-*`・`revoke-*`・`tag-*`、`cdk deploy`・`terraform apply`・`aws cloudformation deploy` など）
 - 失敗した変更・断られた変更も対象にする。途中まで進んだかもしれないため
 - 「何をしたかまとめて」「変更の記録を残して」「さっき作ったものの ID は」「戻し方を教えて」と頼まれたとき
 
