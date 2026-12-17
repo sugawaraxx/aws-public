@@ -1,0 +1,67 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "PriceListQueryForCostGuard",
+      "Effect": "Allow",
+      "Action": [
+        "pricing:DescribeServices",
+        "pricing:GetAttributeValues",
+        "pricing:GetProducts"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ViewBudgetsForCostGuard",
+      "Effect": "Allow",
+      "Action": "budgets:ViewBudget",
+      "Resource": "arn:aws:budgets::*:budget/*"
+    },
+    {
+      "Sid": "S3BucketSettingsForDestructiveGuard",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetBucketPolicy",
+        "s3:GetBucketVersioning",
+        "s3:GetLifecycleConfiguration"
+      ],
+      "Resource": "arn:aws:s3:::*"
+    },
+    {
+      "Sid": "StackTemplatesForDestructiveGuard",
+      "Effect": "Allow",
+      "Action": [
+        "cloudformation:DescribeChangeSet",
+        "cloudformation:GetTemplate"
+      ],
+      "Resource": "arn:aws:cloudformation:*:*:stack/*/*"
+    },
+    {
+      "Sid": "RoleDetailsForDestructiveGuard",
+      "Effect": "Allow",
+      "Action": "iam:GetRole",
+      "Resource": "arn:aws:iam::*:role/*"
+    },
+    {
+      "Sid": "KeyStateForDestructiveGuard",
+      "Effect": "Allow",
+      "Action": "kms:DescribeKey",
+      "Resource": "arn:aws:kms:*:*:key/*"
+    },
+    {
+      "Sid": "SecretMetadataForDestructiveGuard",
+      "Effect": "Allow",
+      "Action": "secretsmanager:DescribeSecret",
+      "Resource": "arn:aws:secretsmanager:*:*:secret:*"
+    },
+    {
+      "Sid": "ListsWithoutResourceTypeForDestructiveGuard",
+      "Effect": "Allow",
+      "Action": [
+        "kms:ListAliases",
+        "rbin:ListRules"
+      ],
+      "Resource": "*"
+    }
+  ]
+}
