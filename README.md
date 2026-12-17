@@ -36,7 +36,7 @@ Skill は AI への指示なので、AI が読み飛ばすことがあります�
 
 | やること | 何が効くか |
 |---|---|
-| AI が普段使うプロファイルを、読み取りだけの権限にする | AI が変更のコマンドを打っても、AWS が断ります。変更できる権限は別のプロファイルに分け、要るときだけ自分でログインして AI に使うよう伝えます。AWS の管理ポリシー `ViewOnlyAccess` は一覧と基本的な情報だけを読め、`ReadOnlyAccess` は S3 のオブジェクトや DynamoDB のテーブルの中身まで読めます。違いと選び方は [aws-account-guard](skills/aws-account-guard/SKILL.md) の「普段は読み取りだけの権限で動かす」にあります。`ViewOnlyAccess` に足すポリシーと、AI が作ったものだけ変えられるポリシーの雛形は [policies/iam](policies/iam/README.md) にあります |
+| AI が普段使うプロファイルを、読み取りだけの権限にする | AI が変更のコマンドを打っても、AWS が断ります。変更できる権限は別のプロファイルに分け、要るときだけ自分でログインして AI に使うよう伝えます。AWS の管理ポリシー `ViewOnlyAccess` は一覧と基本的な情報だけを読め、`ReadOnlyAccess` は S3 のオブジェクトや DynamoDB のテーブルの中身まで読めます。違いと選び方は [aws-account-guard](skills/aws-account-guard/SKILL.md) の「普段は読み取りだけの権限で動かす」にあります。`ViewOnlyAccess` に足すポリシーと、AI が作ったものだけ変えられるポリシーの雛形は [policies/iam](policies/iam/README.md) にあります。足すポリシーのうち Cost Explorer の読み取り（aws-bill-spike が使う）は、呼ぶたびに1回 $0.01 かかります。AI に呼ばせたくなければ、その文（`PaidCostExplorerQueriesForBillSpike`）を消してから付けてください |
 | AWS Budgets で月の予算と通知を設定する | 実際の金額や予測の金額が、決めた割合（予算の 80% など）を超えると、AWS からメールが届きます。AI が見積もりを飛ばしても、思わぬ料金に早く気づけます。通知が届くだけで、料金を止めはしません |
 
 ### まず入れる3つの Skill

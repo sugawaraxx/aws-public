@@ -30,6 +30,11 @@ GLOBAL_REQUEST_KEYS = {
     "aws:RequestedRegion", "aws:MultiFactorAuthPresent",
 }
 
+# 読み取りでも1回ごとに料金がかかるサービス（Cost Explorer の API は1回 $0.01）。
+# 外したい人が文ごと外せるよう、Sid が Paid で始まる文に分け、その文には料金のかかるものだけを入れる
+PAID_SERVICES = {"ce"}
+PAID_SID_PREFIX = "Paid"
+
 # DenyIamChanges が、IAM の書き込み系の操作をすべて覆っているかを見るときに、
 # 覆わなくてよい操作（読み取り扱いのもの）
 IAM_WRITE_OK_TO_SKIP: set[str] = set()
@@ -99,6 +104,13 @@ def check_policy(path: Path, sars: dict[str, dict], download: bool, sar_dir: Pat
         if "Action" not in st or "Resource" not in st:
             problems.append(f"{name}/{sid}: Action か Resource が無い")
             continue
+        services = {act.partition(":")[0] for act in as_list(st["Action"])}
+        if services & PAID_SERVICES and not sid.startswith(PAID_SID_PREFIX):
+            problems.append(f"{name}/{sid}: 料金のかかる読み取り（{', '.join(sorted(services & PAID_SERVICES))}）が、Sid が {PAID_SID_PREFIX} で始まる文に分かれていない")
+        if sid.startswith(PAID_SID_PREFIX) and services - PAID_SERVICES:
+            problems.append(f"{name}/{sid}: 料金のかかる読み取りの文に、ほかのサービス（{', '.join(sorted(services - PAID_SERVICES))}）が混ざっている")
+        if sid.startswith(PAID_SID_PREFIX) and st.get("Effect") == "Allow":
+            rows.append(("paid", name, sid))
         resources = as_list(st["Resource"])
         cond = st.get("Condition", {})
         cond_keys = [k for op in cond.values() for k in op.keys()]
@@ -198,6 +210,8 @@ def main() -> int:
         for r in rows:
             if r[0] == "size":
                 print(f"- {r[1]}: 空白を除いて {r[2]} 文字（上限 6,144）")
+            if r[0] == "paid":
+                print(f"- {r[1]}: 料金のかかる読み取りは {r[2]} の文だけ（外すときはこの文ごと消す）")
             if r[0] == "iam":
                 print(f"- {r[1]}: IAM の書き込み・権限管理・タグ付けの操作 {r[2]} 件をすべて拒否。読み取り扱いで拒否に入るもの: {', '.join(r[3]) or 'なし'}")
         print()

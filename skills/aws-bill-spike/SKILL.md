@@ -156,7 +156,7 @@ aws ce get-cost-and-usage --region us-east-1 \
 - 使用量の種類は、名前をそのまま書き、意味を1行で添える（例: インスタンスの時間、NAT Gateway が処理した量、インターネットへのデータ転送）。名前から意味が分からなければ「分からない」と書く。NAT Gateway やデータ転送は、EC2 のインスタンスとは別のサービスの名前の下に出ることがあるので、サービスの名前だけで決めない
 - GetCostAndUsage の説明では、`--group-by` に使える `DIMENSION` の一覧に `REGION` が無い（2026年12月17日に確かめた）。リージョンは 3・4 のように一覧と絞り込みで見る
 - クレジットで相殺されて請求の額が増えていなくても、使用量が増えていれば同じように調べる（クレジットが尽きると請求に出る）
-- 権限が足りずに断られたら（AWS 管理ポリシーの `ViewOnlyAccess` には `ce:GetCostAndUsage` などが入っていない。`ReadOnlyAccess` には入っている）、「確かめられなかった」と書いて手順 2 のコンソールでの見方に戻る。別のプロファイルを試さない
+- 権限が足りずに断られたら（AWS 管理ポリシーの `ViewOnlyAccess` には `ce:GetCostAndUsage` などが入っていない。`ReadOnlyAccess` には入っている。aws-public の雛形 `policies/iam/ai-readonly-additions.json` では `PaidCostExplorerQueriesForBillSpike` の文で足せるが、呼ぶたびに料金がかかるので、付けるかは利用者が決める）、「確かめられなかった」と書いて手順 2 のコンソールでの見方に戻る。別のプロファイルを試さない。権限を足す・ポリシーを付けるのは IAM の変更なので、AI がしない
 
 ### 4. 増えた所のリソースを、読み取りだけで当てはめる
 

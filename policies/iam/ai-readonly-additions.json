@@ -18,6 +18,16 @@
       "Resource": "arn:aws:budgets::*:budget/*"
     },
     {
+      "Sid": "PaidCostExplorerQueriesForBillSpike",
+      "Effect": "Allow",
+      "Action": [
+        "ce:GetAnomalies",
+        "ce:GetCostAndUsage",
+        "ce:GetDimensionValues"
+      ],
+      "Resource": "*"
+    },
+    {
       "Sid": "S3BucketSettingsForDestructiveGuard",
       "Effect": "Allow",
       "Action": [

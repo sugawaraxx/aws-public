@@ -996,6 +996,33 @@
  },
  {
   "group": "読み取りの追加分",
+  "scenario": "ce:GetCostAndUsage が許可される（1回 $0.01 かかる）",
+  "action": "ce:GetCostAndUsage",
+  "resource": "arn:aws:billing::111122223333:billingview/primary",
+  "context": {},
+  "expected": "allowed",
+  "policies": "ro"
+ },
+ {
+  "group": "読み取りの追加分",
+  "scenario": "ce:GetDimensionValues が許可される（1回 $0.01 かかる）",
+  "action": "ce:GetDimensionValues",
+  "resource": "arn:aws:billing::111122223333:billingview/primary",
+  "context": {},
+  "expected": "allowed",
+  "policies": "ro"
+ },
+ {
+  "group": "読み取りの追加分",
+  "scenario": "ce:GetAnomalies が許可される",
+  "action": "ce:GetAnomalies",
+  "resource": "arn:aws:ce::111122223333:anomalymonitor/0example",
+  "context": {},
+  "expected": "allowed",
+  "policies": "ro"
+ },
+ {
+  "group": "読み取りの追加分",
   "scenario": "S3 オブジェクトの中身（GetObject）は読めない",
   "action": "s3:GetObject",
   "resource": "arn:aws:s3:::team-data/x.txt",
@@ -1023,6 +1050,33 @@
     "CreatedBy"
    ]
   },
+  "expected": "implicitDeny",
+  "policies": "ro"
+ },
+ {
+  "group": "読み取りの追加分",
+  "scenario": "Cost Explorer の時間単位などの有料の設定（UpdatePreferences）は変えられない",
+  "action": "ce:UpdatePreferences",
+  "resource": "*",
+  "context": {},
+  "expected": "implicitDeny",
+  "policies": "ro"
+ },
+ {
+  "group": "読み取りの追加分",
+  "scenario": "異常検出の監視（CreateAnomalyMonitor）は作れない",
+  "action": "ce:CreateAnomalyMonitor",
+  "resource": "*",
+  "context": {},
+  "expected": "implicitDeny",
+  "policies": "ro"
+ },
+ {
+  "group": "読み取りの追加分",
+  "scenario": "リソースごとの粒度の問い合わせ（GetCostAndUsageWithResources）は許可しない",
+  "action": "ce:GetCostAndUsageWithResources",
+  "resource": "arn:aws:billing::111122223333:billingview/primary",
+  "context": {},
   "expected": "implicitDeny",
   "policies": "ro"
  }
