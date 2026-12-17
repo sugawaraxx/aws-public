@@ -1,0 +1,27 @@
+$ claude plugin marketplace add <試し用フォルダ>/aws-public（このブランチの写し）
+$ claude plugin install aws-public@sugawaraxx-aws-public
+$ claude plugin details aws-public
+AWS の事故を防ぐ Skill 集 (aws-public) 0.7.0
+  Description: AWS の料金を確かめてから作る Skill（aws-cost-guard）、接続先を確かめてから変更する Skill（aws-account-guard）、消す前に範囲と戻し方を見せる Skill（aws-destructive-guard）、GitHub Actions から鍵なしで AWS を使う設定と断られたときの調べ方の Skill（aws-github-oidc）、鍵が漏れたときの初動を進める Skill（aws-key-leak）を含む
+  Source: aws-public@sugawaraxx-aws-public
+
+Component inventory
+  Skills (5)  aws-account-guard, aws-cost-guard, aws-destructive-guard, aws-github-oidc, aws-key-leak
+  Agents (0)
+  Hooks (0)
+  MCP servers (0)
+  LSP servers (0)
+
+Projected token cost
+  Always-on:   ~587 tok   added to every session
+
+Per-component (rounded)
+  component              always-on  on-invoke
+  aws-github-oidc             ~170      ~5.5k
+  aws-cost-guard               ~80      ~1.3k
+  aws-key-leak                ~120      ~2.8k
+  aws-account-guard           ~100      ~2.4k
+  aws-destructive-guard       ~120      ~2.3k
+
+  On-invoke cost is paid each time a skill or agent fires.
+  Token counts are estimates and may differ from actual usage.
