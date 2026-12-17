@@ -1,0 +1,223 @@
+[
+ {
+  "group": "ブランチだけ",
+  "scenario": "main への push",
+  "policy": "trust-branch.json",
+  "sub": "repo:example-org/example-repo:ref:refs/heads/main",
+  "expected": "allowed"
+ },
+ {
+  "group": "ブランチだけ",
+  "scenario": "別のブランチ（feature）",
+  "policy": "trust-branch.json",
+  "sub": "repo:example-org/example-repo:ref:refs/heads/feature",
+  "expected": "implicitDeny"
+ },
+ {
+  "group": "ブランチだけ",
+  "scenario": "master（main と取り違え）",
+  "policy": "trust-branch.json",
+  "sub": "repo:example-org/example-repo:ref:refs/heads/master",
+  "expected": "implicitDeny"
+ },
+ {
+  "group": "ブランチだけ",
+  "scenario": "main という名前のタグ",
+  "policy": "trust-branch.json",
+  "sub": "repo:example-org/example-repo:ref:refs/tags/main",
+  "expected": "implicitDeny"
+ },
+ {
+  "group": "ブランチだけ",
+  "scenario": "pull_request で動くジョブ",
+  "policy": "trust-branch.json",
+  "sub": "repo:example-org/example-repo:pull_request",
+  "expected": "implicitDeny"
+ },
+ {
+  "group": "ブランチだけ",
+  "scenario": "Environment を付けたジョブ",
+  "policy": "trust-branch.json",
+  "sub": "repo:example-org/example-repo:environment:production",
+  "expected": "implicitDeny"
+ },
+ {
+  "group": "ブランチだけ",
+  "scenario": "同じ持ち主の別のリポジトリ",
+  "policy": "trust-branch.json",
+  "sub": "repo:example-org/other-repo:ref:refs/heads/main",
+  "expected": "implicitDeny"
+ },
+ {
+  "group": "ブランチだけ",
+  "scenario": "別の Organization に移したあと（前の形）",
+  "policy": "trust-branch.json",
+  "sub": "repo:new-org/example-repo:ref:refs/heads/main",
+  "expected": "implicitDeny"
+ },
+ {
+  "group": "ブランチだけ",
+  "scenario": "2026-07-15 より後に移した・名前を変えたあと（ID 入りの形）",
+  "policy": "trust-branch.json",
+  "sub": "repo:new-org@222222/example-repo@789012:ref:refs/heads/main",
+  "expected": "implicitDeny"
+ },
+ {
+  "group": "ブランチだけ",
+  "scenario": "オプトインして ID 入りの形になった",
+  "policy": "trust-branch.json",
+  "sub": "repo:example-org@123456/example-repo@789012:ref:refs/heads/main",
+  "expected": "implicitDeny"
+ },
+ {
+  "group": "ブランチだけ",
+  "scenario": "aud が違う（audience を変えた）",
+  "policy": "trust-branch.json",
+  "sub": "repo:example-org/example-repo:ref:refs/heads/main",
+  "expected": "implicitDeny",
+  "aud": "https://github.com/example-org"
+ },
+ {
+  "group": "ブランチだけ",
+  "scenario": "別のアカウントのプロバイダーから",
+  "policy": "trust-branch.json",
+  "sub": "repo:example-org/example-repo:ref:refs/heads/main",
+  "expected": "implicitDeny",
+  "providerAccount": "444455556666"
+ },
+ {
+  "group": "Environment",
+  "scenario": "Environment production のジョブ",
+  "policy": "trust-environment.json",
+  "sub": "repo:example-org/example-repo:environment:production",
+  "expected": "allowed"
+ },
+ {
+  "group": "Environment",
+  "scenario": "Environment staging のジョブ",
+  "policy": "trust-environment.json",
+  "sub": "repo:example-org/example-repo:environment:staging",
+  "expected": "implicitDeny"
+ },
+ {
+  "group": "Environment",
+  "scenario": "Environment の名前の大文字・小文字が違う",
+  "policy": "trust-environment.json",
+  "sub": "repo:example-org/example-repo:environment:Production",
+  "expected": "implicitDeny"
+ },
+ {
+  "group": "Environment",
+  "scenario": "Environment を外した main のジョブ",
+  "policy": "trust-environment.json",
+  "sub": "repo:example-org/example-repo:ref:refs/heads/main",
+  "expected": "implicitDeny"
+ },
+ {
+  "group": "ID 入り",
+  "scenario": "ID 入りの形の main への push",
+  "policy": "trust-immutable.json",
+  "sub": "repo:example-org@123456/example-repo@789012:ref:refs/heads/main",
+  "expected": "allowed"
+ },
+ {
+  "group": "ID 入り",
+  "scenario": "前の形（オプトイン前）",
+  "policy": "trust-immutable.json",
+  "sub": "repo:example-org/example-repo:ref:refs/heads/main",
+  "expected": "implicitDeny"
+ },
+ {
+  "group": "ID 入り",
+  "scenario": "同じ名前を使い回した別の持ち主・リポジトリ",
+  "policy": "trust-immutable.json",
+  "sub": "repo:example-org@999999/example-repo@111111:ref:refs/heads/main",
+  "expected": "implicitDeny"
+ },
+ {
+  "group": "ID 入り",
+  "scenario": "別の Organization に移したあと（持ち主が変わる）",
+  "policy": "trust-immutable.json",
+  "sub": "repo:new-org@222222/example-repo@789012:ref:refs/heads/main",
+  "expected": "implicitDeny"
+ },
+ {
+  "group": "ID 入り",
+  "scenario": "別のブランチ",
+  "policy": "trust-immutable.json",
+  "sub": "repo:example-org@123456/example-repo@789012:ref:refs/heads/feature",
+  "expected": "implicitDeny"
+ },
+ {
+  "group": "危ない書き方",
+  "scenario": "StringLike repo:* だと、他人のリポジトリから借りられる",
+  "policy": null,
+  "sub": "repo:someone-else/any-repo:ref:refs/heads/main",
+  "expected": "allowed",
+  "inlineSub": {
+   "op": "StringLike",
+   "value": "repo:*"
+  }
+ },
+ {
+  "group": "危ない書き方",
+  "scenario": "StringLike repo:example-org/* だと、同じ Organization のどのリポジトリからでも借りられる",
+  "policy": null,
+  "sub": "repo:example-org/other-repo:ref:refs/heads/main",
+  "expected": "allowed",
+  "inlineSub": {
+   "op": "StringLike",
+   "value": "repo:example-org/*"
+  }
+ },
+ {
+  "group": "危ない書き方",
+  "scenario": "StringLike repo:example-org/example-repo:* だと、pull_request からも借りられる",
+  "policy": null,
+  "sub": "repo:example-org/example-repo:pull_request",
+  "expected": "allowed",
+  "inlineSub": {
+   "op": "StringLike",
+   "value": "repo:example-org/example-repo:*"
+  }
+ },
+ {
+  "group": "危ない書き方",
+  "scenario": "StringEquals に * を書くと、main からも借りられない",
+  "policy": null,
+  "sub": "repo:example-org/example-repo:ref:refs/heads/main",
+  "expected": "implicitDeny",
+  "inlineSub": {
+   "op": "StringEquals",
+   "value": "repo:example-org/example-repo:*"
+  }
+ },
+ {
+  "group": "移るあいだ",
+  "scenario": "StringEquals に前の形と ID 入りの形を並べる（前の形）",
+  "policy": null,
+  "sub": "repo:example-org/example-repo:ref:refs/heads/main",
+  "expected": "allowed",
+  "inlineSub": {
+   "op": "StringEquals",
+   "value": [
+    "repo:example-org/example-repo:ref:refs/heads/main",
+    "repo:example-org@123456/example-repo@789012:ref:refs/heads/main"
+   ]
+  }
+ },
+ {
+  "group": "移るあいだ",
+  "scenario": "StringEquals に前の形と ID 入りの形を並べる（ID 入り）",
+  "policy": null,
+  "sub": "repo:example-org@123456/example-repo@789012:ref:refs/heads/main",
+  "expected": "allowed",
+  "inlineSub": {
+   "op": "StringEquals",
+   "value": [
+    "repo:example-org/example-repo:ref:refs/heads/main",
+    "repo:example-org@123456/example-repo@789012:ref:refs/heads/main"
+   ]
+  }
+ }
+]
