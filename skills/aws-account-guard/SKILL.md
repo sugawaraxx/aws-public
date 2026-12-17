@@ -197,7 +197,7 @@ Skill は AI への指示なので、読み飛ばされることがある。AI �
 |---|---|
 | 手元の CLI（コンソールにサインインできる人） | `aws login` |
 | 手元の CLI（組織で IAM Identity Center を使っている） | `aws configure sso` と `aws sso login` |
-| GitHub Actions | OIDC でロールを引き受ける（`aws-actions/configure-aws-credentials` の `role-to-assume`）。アクセスキーを GitHub Secrets に置かない |
+| GitHub Actions | OIDC でロールを引き受ける（`aws-actions/configure-aws-credentials` の `role-to-assume`）。アクセスキーを GitHub Secrets に置かない。作り方と、断られたときの調べ方は aws-github-oidc |
 | AWS の中で動くもの（EC2・Lambda・ECS など） | そのサービスに付けた IAM ロール |
 
 ログインの設定のしかたは、AWS の説明（AWS CLI ユーザーガイドの認証の章）に従う。
