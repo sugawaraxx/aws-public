@@ -1,0 +1,32 @@
+$ claude plugin marketplace add sugawaraxx/aws-public#sugawaraxx/aws-key-leak
+Adding marketplace…Cloning via SSH: git@github.com:sugawaraxx/aws-public.git
+Refreshing marketplace cache (timeout: 120s)…
+Cloning repository (timeout: 120s): git@github.com:sugawaraxx/aws-public.git (ref: sugawaraxx/aws-key-leak)
+Clone complete, validating marketplace…
+✔ Successfully added marketplace: sugawaraxx-aws-public (declared in user settings)
+$ claude plugin install aws-public@sugawaraxx-aws-public
+Installing plugin "aws-public@sugawaraxx-aws-public"...✔ Successfully installed plugin: aws-public@sugawaraxx-aws-public (scope: user)
+$ claude plugin details aws-public
+AWS の事故を防ぐ Skill 集 (aws-public) 0.6.0
+  Description: AWS の料金を確かめてから作る Skill（aws-cost-guard）、接続先を確かめてから変更する Skill（aws-account-guard）、消す前に範囲と戻し方を見せる Skill（aws-destructive-guard）、鍵が漏れたときの初動を進める Skill（aws-key-leak）を含む
+  Source: aws-public@sugawaraxx-aws-public
+
+Component inventory
+  Skills (4)  aws-account-guard, aws-cost-guard, aws-destructive-guard, aws-key-leak
+  Agents (0)
+  Hooks (0)
+  MCP servers (0)
+  LSP servers (0)
+
+Projected token cost
+  Always-on:   ~1,122 tok   added to every session
+
+Per-component (rounded)
+  component              always-on  on-invoke
+  aws-cost-guard              ~210        ~4k
+  aws-key-leak                ~320      ~8.3k
+  aws-account-guard           ~260      ~7.1k
+  aws-destructive-guard       ~330      ~6.8k
+
+  On-invoke cost is paid each time a skill or agent fires.
+  Token counts are estimates and may differ from actual usage.
