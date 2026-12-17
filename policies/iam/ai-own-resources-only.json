@@ -1,0 +1,293 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "Ec2RunInstancesOnlyWithCreatedByTag",
+      "Effect": "Allow",
+      "Action": "ec2:RunInstances",
+      "Resource": [
+        "arn:aws:ec2:*:*:instance/*",
+        "arn:aws:ec2:*:*:volume/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/CreatedBy": "ai-agent"
+        }
+      }
+    },
+    {
+      "Sid": "Ec2RunInstancesUseExistingResources",
+      "Effect": "Allow",
+      "Action": "ec2:RunInstances",
+      "Resource": [
+        "arn:aws:ec2:*::image/*",
+        "arn:aws:ec2:*::snapshot/*",
+        "arn:aws:ec2:*:*:key-pair/*",
+        "arn:aws:ec2:*:*:network-interface/*",
+        "arn:aws:ec2:*:*:security-group/*",
+        "arn:aws:ec2:*:*:subnet/*"
+      ]
+    },
+    {
+      "Sid": "Ec2CreateVolumeAndSecurityGroupOnlyWithCreatedByTag",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:CreateSecurityGroup",
+        "ec2:CreateVolume"
+      ],
+      "Resource": [
+        "arn:aws:ec2:*:*:security-group/*",
+        "arn:aws:ec2:*:*:volume/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/CreatedBy": "ai-agent"
+        }
+      }
+    },
+    {
+      "Sid": "Ec2CreateSecurityGroupInExistingVpc",
+      "Effect": "Allow",
+      "Action": "ec2:CreateSecurityGroup",
+      "Resource": "arn:aws:ec2:*:*:vpc/*"
+    },
+    {
+      "Sid": "Ec2TagOnlyWhileCreating",
+      "Effect": "Allow",
+      "Action": "ec2:CreateTags",
+      "Resource": [
+        "arn:aws:ec2:*:*:instance/*",
+        "arn:aws:ec2:*:*:network-interface/*",
+        "arn:aws:ec2:*:*:security-group/*",
+        "arn:aws:ec2:*:*:volume/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "ec2:CreateAction": [
+            "CreateSecurityGroup",
+            "CreateVolume",
+            "RunInstances"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "Ec2ChangeOnlyResourcesTaggedCreatedBy",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:AttachVolume",
+        "ec2:AuthorizeSecurityGroupEgress",
+        "ec2:AuthorizeSecurityGroupIngress",
+        "ec2:DeleteSecurityGroup",
+        "ec2:DeleteVolume",
+        "ec2:DetachVolume",
+        "ec2:ModifyInstanceAttribute",
+        "ec2:ModifyVolume",
+        "ec2:RebootInstances",
+        "ec2:RevokeSecurityGroupEgress",
+        "ec2:RevokeSecurityGroupIngress",
+        "ec2:StartInstances",
+        "ec2:StopInstances",
+        "ec2:TerminateInstances"
+      ],
+      "Resource": [
+        "arn:aws:ec2:*:*:instance/*",
+        "arn:aws:ec2:*:*:security-group/*",
+        "arn:aws:ec2:*:*:volume/*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/CreatedBy": "ai-agent"
+        }
+      }
+    },
+    {
+      "Sid": "Ec2NewSecurityGroupRules",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:AuthorizeSecurityGroupEgress",
+        "ec2:AuthorizeSecurityGroupIngress"
+      ],
+      "Resource": "arn:aws:ec2:*:*:security-group-rule/*"
+    },
+    {
+      "Sid": "S3CreateBucketOnlyWithPrefixAndCreatedByTag",
+      "Effect": "Allow",
+      "Action": [
+        "s3:CreateBucket",
+        "s3:TagResource"
+      ],
+      "Resource": "arn:aws:s3:::ai-agent-*",
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/CreatedBy": "ai-agent"
+        }
+      }
+    },
+    {
+      "Sid": "S3EnableAbacOnPrefixedBuckets",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetBucketAbac",
+        "s3:PutBucketAbac"
+      ],
+      "Resource": "arn:aws:s3:::ai-agent-*"
+    },
+    {
+      "Sid": "S3ChangeOnlyBucketsTaggedCreatedBy",
+      "Effect": "Allow",
+      "Action": [
+        "s3:DeleteBucket",
+        "s3:PutBucketVersioning",
+        "s3:PutLifecycleConfiguration"
+      ],
+      "Resource": "arn:aws:s3:::*",
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/CreatedBy": "ai-agent"
+        }
+      }
+    },
+    {
+      "Sid": "S3ObjectsOnlyInBucketsTaggedCreatedBy",
+      "Effect": "Allow",
+      "Action": [
+        "s3:DeleteObject",
+        "s3:DeleteObjectVersion",
+        "s3:GetObject",
+        "s3:PutObject"
+      ],
+      "Resource": "arn:aws:s3:::*/*",
+      "Condition": {
+        "StringEquals": {
+          "s3:BucketTag/CreatedBy": "ai-agent"
+        }
+      }
+    },
+    {
+      "Sid": "RdsCreateOnlyWithPrefixAndCreatedByTag",
+      "Effect": "Allow",
+      "Action": [
+        "rds:AddTagsToResource",
+        "rds:CreateDBInstance",
+        "rds:CreateDBSnapshot"
+      ],
+      "Resource": [
+        "arn:aws:rds:*:*:db:ai-agent-*",
+        "arn:aws:rds:*:*:snapshot:ai-agent-*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "aws:RequestTag/CreatedBy": "ai-agent"
+        }
+      }
+    },
+    {
+      "Sid": "RdsUseExistingGroups",
+      "Effect": "Allow",
+      "Action": [
+        "rds:CreateDBInstance",
+        "rds:ModifyDBInstance"
+      ],
+      "Resource": [
+        "arn:aws:rds:*:*:og:*",
+        "arn:aws:rds:*:*:pg:*",
+        "arn:aws:rds:*:*:secgrp:*",
+        "arn:aws:rds:*:*:subgrp:*"
+      ]
+    },
+    {
+      "Sid": "RdsChangeOnlyResourcesTaggedCreatedBy",
+      "Effect": "Allow",
+      "Action": [
+        "rds:CreateDBSnapshot",
+        "rds:DeleteDBInstance",
+        "rds:DeleteDBSnapshot",
+        "rds:ModifyDBInstance",
+        "rds:RebootDBInstance",
+        "rds:StartDBInstance",
+        "rds:StopDBInstance"
+      ],
+      "Resource": [
+        "arn:aws:rds:*:*:db:*",
+        "arn:aws:rds:*:*:snapshot:*"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "aws:ResourceTag/CreatedBy": "ai-agent"
+        }
+      }
+    },
+    {
+      "Sid": "DenyEc2TaggingAfterCreation",
+      "Effect": "Deny",
+      "Action": "ec2:CreateTags",
+      "Resource": "*",
+      "Condition": {
+        "Null": {
+          "ec2:CreateAction": "true"
+        }
+      }
+    },
+    {
+      "Sid": "DenyCreatedByWithOtherValue",
+      "Effect": "Deny",
+      "Action": [
+        "ec2:CreateTags",
+        "rds:AddTagsToResource",
+        "s3:TagResource"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "ForAnyValue:StringEquals": {
+          "aws:TagKeys": "CreatedBy"
+        },
+        "StringNotEquals": {
+          "aws:RequestTag/CreatedBy": "ai-agent"
+        }
+      }
+    },
+    {
+      "Sid": "DenyRemovingOrReplacingTags",
+      "Effect": "Deny",
+      "Action": [
+        "ec2:DeleteTags",
+        "rds:RemoveTagsFromResource",
+        "s3:PutBucketTagging",
+        "s3:UntagResource"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyIamChanges",
+      "Effect": "Deny",
+      "Action": [
+        "iam:Accept*",
+        "iam:Add*",
+        "iam:Associate*",
+        "iam:Attach*",
+        "iam:Change*",
+        "iam:Create*",
+        "iam:Deactivate*",
+        "iam:Delete*",
+        "iam:Detach*",
+        "iam:Disable*",
+        "iam:Disassociate*",
+        "iam:Enable*",
+        "iam:Pass*",
+        "iam:Put*",
+        "iam:Reject*",
+        "iam:Remove*",
+        "iam:Reset*",
+        "iam:Resync*",
+        "iam:Send*",
+        "iam:Set*",
+        "iam:Tag*",
+        "iam:Untag*",
+        "iam:Update*",
+        "iam:Upload*"
+      ],
+      "Resource": "*"
+    }
+  ]
+}
