@@ -11,7 +11,15 @@ const here = new URL('.', import.meta.url)
 const read = (rel) => JSON.parse(readFileSync(new URL(rel, here), 'utf8'))
 const own = read('../../policies/iam/ai-own-resources-only.json')
 const ro = read('../../policies/iam/ai-readonly-additions.json')
-const scenarios = read('./scenarios.json')
+const devBoundary = read('../../policies/iam/ai-boundary-dev.json')
+const prodBoundary = read('../../policies/iam/ai-boundary-prod.json')
+const trust = read('../../policies/iam/trust/ai-agent-role-trust.json')
+const scpGuard = read('../../policies/scp/ai-agent-guardrails.json')
+const scpProd = read('../../policies/scp/ai-agent-prod-readonly.json')
+// 例の値。AI のロールが何でもできる権限を付けられてしまった場面で、上限と SCP だけで止まるかを見る
+const allowAll = { Version: '2012-10-17', Statement: [{ Effect: 'Allow', Action: '*', Resource: '*' }] }
+const fullAccess = { Version: '2012-10-17', Statement: [{ Effect: 'Allow', Action: '*', Resource: '*' }] }
+const scenarios = [...read('./scenarios.json'), ...read('./guardrail-scenarios.json')]
 
 const args = process.argv.slice(2)
 const markdown = args.includes('--markdown')
@@ -20,24 +28,56 @@ const jsonOut = args.includes('--json') ? args[args.indexOf('--json') + 1] : und
 // 例の値（AWS の文書で使われるアカウント ID）。本物の値は使わない
 const ACCOUNT = '111122223333'
 const PRINCIPAL = `arn:aws:iam::${ACCOUNT}:role/ai-agent-example`
+const PRINCIPALS = {
+  ai: PRINCIPAL,
+  human: `arn:aws:iam::${ACCOUNT}:role/example-human-admin`,
+  sso: `arn:aws:iam::${ACCOUNT}:role/aws-reserved/sso.amazonaws.com/ap-northeast-1/AWSReservedSSO_Example_0123456789abcdef`,
+  ssoOther: `arn:aws:iam::444455556666:role/aws-reserved/sso.amazonaws.com/AWSReservedSSO_Example_0123456789abcdef`,
+  user: `arn:aws:iam::${ACCOUNT}:user/example-user`,
+}
+
+// 場面の policies ごとに、どのポリシーをどこに付けるか
+function setup(s) {
+  switch (s.policies) {
+    case 'own':
+      return { identityPolicies: [{ name: 'ai-own-resources-only', policy: own }, { name: 'ai-readonly-additions', policy: ro }] }
+    case 'ro':
+      return { identityPolicies: [{ name: 'ai-readonly-additions', policy: ro }] }
+    case 'devBoundary':
+      return { identityPolicies: [{ name: 'allow-all', policy: allowAll }], permissionBoundaryPolicies: [{ name: 'ai-agent-boundary-dev', policy: devBoundary }] }
+    case 'prodBoundary':
+      return { identityPolicies: [{ name: 'allow-all', policy: allowAll }], permissionBoundaryPolicies: [{ name: 'ai-agent-boundary-prod', policy: prodBoundary }] }
+    case 'scpGuard':
+      return { identityPolicies: [{ name: 'allow-all', policy: allowAll }], serviceControlPolicies: [{ orgIdentifier: 'r-example', policies: [{ name: 'FullAWSAccess', policy: fullAccess }, { name: 'ai-agent-guardrails', policy: scpGuard }] }] }
+    case 'scpProd':
+      return { identityPolicies: [{ name: 'allow-all', policy: allowAll }], serviceControlPolicies: [{ orgIdentifier: 'r-example', policies: [{ name: 'FullAWSAccess', policy: fullAccess }, { name: 'ai-agent-prod-readonly', policy: scpProd }] }] }
+    case 'trust':
+      return { identityPolicies: [{ name: 'allow-all', policy: allowAll }], resourcePolicy: trust }
+    default:
+      throw new Error(`知らない policies: ${s.policies}`)
+  }
+}
 const DECISION = { Allowed: 'allowed', ExplicitlyDenied: 'explicitDeny', ImplicitlyDenied: 'implicitDeny' }
 
 const rows = []
 for (const [i, s] of scenarios.entries()) {
-  const identityPolicies = s.policies === 'own'
-    ? [{ name: 'ai-own-resources-only', policy: own }, { name: 'ai-readonly-additions', policy: ro }]
-    : [{ name: 'ai-readonly-additions', policy: ro }]
+  const base = setup(s)
   const response = await runSimulation({
-    identityPolicies,
     serviceControlPolicies: [],
     resourceControlPolicies: [],
+    ...base,
     ...(s.resourcePolicy ? { resourcePolicy: s.resourcePolicy } : {}),
     ...(s.abac ? { additionalSettings: { s3: { bucketAbacEnabled: true } } } : {}),
     request: {
       action: s.action,
-      principal: PRINCIPAL,
+      principal: PRINCIPALS[s.principal ?? 'ai'],
       resource: { accountId: ACCOUNT, resource: s.resource },
-      contextVariables: s.context,
+      // 借りている人の ARN とアカウントは、AWS がリクエストに入れる値。評価ツールは自分では入れないので、ここで補う
+      contextVariables: {
+        'aws:PrincipalArn': PRINCIPALS[s.principal ?? 'ai'],
+        'aws:PrincipalAccount': PRINCIPALS[s.principal ?? 'ai'].split(':')[4],
+        ...s.context,
+      },
     },
   }, {})
   const result = response.resultType === 'error'

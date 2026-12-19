@@ -1,0 +1,574 @@
+[
+ {
+  "group": "検証の上限",
+  "scenario": "決めたリージョンで EC2 を起動",
+  "action": "ec2:RunInstances",
+  "resource": "arn:aws:ec2:ap-northeast-1:111122223333:instance/i-0example",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1"
+  },
+  "expected": "allowed",
+  "policies": "devBoundary"
+ },
+ {
+  "group": "検証の上限",
+  "scenario": "決めたリージョンの外で EC2 を起動",
+  "action": "ec2:RunInstances",
+  "resource": "arn:aws:ec2:eu-west-1:111122223333:instance/i-0example",
+  "context": {
+   "aws:RequestedRegion": "eu-west-1"
+  },
+  "expected": "explicitDeny",
+  "policies": "devBoundary"
+ },
+ {
+  "group": "検証の上限",
+  "scenario": "検証で EC2 を終了（hook と Skill が確かめる）",
+  "action": "ec2:TerminateInstances",
+  "resource": "arn:aws:ec2:ap-northeast-1:111122223333:instance/i-0example",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1"
+  },
+  "expected": "allowed",
+  "policies": "devBoundary"
+ },
+ {
+  "group": "検証の上限",
+  "scenario": "S3 にオブジェクトを置く",
+  "action": "s3:PutObject",
+  "resource": "arn:aws:s3:::example-dev-bucket/a.txt",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1"
+  },
+  "expected": "allowed",
+  "policies": "devBoundary"
+ },
+ {
+  "group": "検証の上限",
+  "scenario": "IAM の一覧（グローバルなのでリージョンの外でも通す）",
+  "action": "iam:ListRoles",
+  "resource": "*",
+  "context": {
+   "aws:RequestedRegion": "eu-west-1"
+  },
+  "expected": "allowed",
+  "policies": "devBoundary"
+ },
+ {
+  "group": "検証の上限",
+  "scenario": "アクセスキーを作る",
+  "action": "iam:CreateAccessKey",
+  "resource": "arn:aws:iam::111122223333:user/example",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1"
+  },
+  "expected": "explicitDeny",
+  "policies": "devBoundary"
+ },
+ {
+  "group": "検証の上限",
+  "scenario": "IAM の利用者を作る",
+  "action": "iam:CreateUser",
+  "resource": "arn:aws:iam::111122223333:user/example",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1"
+  },
+  "expected": "explicitDeny",
+  "policies": "devBoundary"
+ },
+ {
+  "group": "検証の上限",
+  "scenario": "この上限を付けてロールを作る",
+  "action": "iam:CreateRole",
+  "resource": "arn:aws:iam::111122223333:role/example-app",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1",
+   "iam:PermissionsBoundary": "arn:aws:iam::111122223333:policy/ai-agent-boundary-dev"
+  },
+  "expected": "allowed",
+  "policies": "devBoundary"
+ },
+ {
+  "group": "検証の上限",
+  "scenario": "上限を付けずにロールを作る",
+  "action": "iam:CreateRole",
+  "resource": "arn:aws:iam::111122223333:role/example-app",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1"
+  },
+  "expected": "explicitDeny",
+  "policies": "devBoundary"
+ },
+ {
+  "group": "検証の上限",
+  "scenario": "別の上限を付けてロールを作る",
+  "action": "iam:CreateRole",
+  "resource": "arn:aws:iam::111122223333:role/example-app",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1",
+   "iam:PermissionsBoundary": "arn:aws:iam::111122223333:policy/other-boundary"
+  },
+  "expected": "explicitDeny",
+  "policies": "devBoundary"
+ },
+ {
+  "group": "検証の上限",
+  "scenario": "上限の付いたロールに読み取りの権限を付ける",
+  "action": "iam:AttachRolePolicy",
+  "resource": "arn:aws:iam::111122223333:role/example-app",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1",
+   "iam:PermissionsBoundary": "arn:aws:iam::111122223333:policy/ai-agent-boundary-dev",
+   "iam:PolicyARN": "arn:aws:iam::aws:policy/ReadOnlyAccess"
+  },
+  "expected": "allowed",
+  "policies": "devBoundary"
+ },
+ {
+  "group": "検証の上限",
+  "scenario": "上限の付いたロールに AdministratorAccess を付ける",
+  "action": "iam:AttachRolePolicy",
+  "resource": "arn:aws:iam::111122223333:role/example-app",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1",
+   "iam:PermissionsBoundary": "arn:aws:iam::111122223333:policy/ai-agent-boundary-dev",
+   "iam:PolicyARN": "arn:aws:iam::aws:policy/AdministratorAccess"
+  },
+  "expected": "explicitDeny",
+  "policies": "devBoundary"
+ },
+ {
+  "group": "検証の上限",
+  "scenario": "AI 自身のロールの信頼ポリシーを書き換える",
+  "action": "iam:UpdateAssumeRolePolicy",
+  "resource": "arn:aws:iam::111122223333:role/ai-agent-dev",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1"
+  },
+  "expected": "explicitDeny",
+  "policies": "devBoundary"
+ },
+ {
+  "group": "検証の上限",
+  "scenario": "権限の上限を外す",
+  "action": "iam:DeleteRolePermissionsBoundary",
+  "resource": "arn:aws:iam::111122223333:role/example-app",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1"
+  },
+  "expected": "explicitDeny",
+  "policies": "devBoundary"
+ },
+ {
+  "group": "検証の上限",
+  "scenario": "この上限のポリシーを書き換える",
+  "action": "iam:CreatePolicyVersion",
+  "resource": "arn:aws:iam::111122223333:policy/ai-agent-boundary-dev",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1"
+  },
+  "expected": "explicitDeny",
+  "policies": "devBoundary"
+ },
+ {
+  "group": "検証の上限",
+  "scenario": "CloudTrail を止める",
+  "action": "cloudtrail:StopLogging",
+  "resource": "arn:aws:cloudtrail:ap-northeast-1:111122223333:trail/example",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1"
+  },
+  "expected": "explicitDeny",
+  "policies": "devBoundary"
+ },
+ {
+  "group": "検証の上限",
+  "scenario": "GuardDuty を消す",
+  "action": "guardduty:DeleteDetector",
+  "resource": "arn:aws:guardduty:ap-northeast-1:111122223333:detector/12abc34d567e8fa901bc2d34e56789f0",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1"
+  },
+  "expected": "explicitDeny",
+  "policies": "devBoundary"
+ },
+ {
+  "group": "検証の上限",
+  "scenario": "Config の記録を止める",
+  "action": "config:StopConfigurationRecorder",
+  "resource": "*",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1"
+  },
+  "expected": "explicitDeny",
+  "policies": "devBoundary"
+ },
+ {
+  "group": "検証の上限",
+  "scenario": "Security Hub を止める",
+  "action": "securityhub:DisableSecurityHub",
+  "resource": "arn:aws:securityhub:ap-northeast-1:111122223333:hub/default",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1"
+  },
+  "expected": "explicitDeny",
+  "policies": "devBoundary"
+ },
+ {
+  "group": "検証の上限",
+  "scenario": "フローログを消す",
+  "action": "ec2:DeleteFlowLogs",
+  "resource": "arn:aws:ec2:ap-northeast-1:111122223333:vpc-flow-log/fl-0example",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1"
+  },
+  "expected": "explicitDeny",
+  "policies": "devBoundary"
+ },
+ {
+  "group": "検証の上限",
+  "scenario": "アカウント全体のパブリックアクセスのブロックを変える",
+  "action": "s3:PutAccountPublicAccessBlock",
+  "resource": "*",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1"
+  },
+  "expected": "explicitDeny",
+  "policies": "devBoundary"
+ },
+ {
+  "group": "検証の上限",
+  "scenario": "組織から抜ける",
+  "action": "organizations:LeaveOrganization",
+  "resource": "*",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1"
+  },
+  "expected": "explicitDeny",
+  "policies": "devBoundary"
+ },
+ {
+  "group": "検証の上限",
+  "scenario": "リージョンを有効にする",
+  "action": "account:EnableRegion",
+  "resource": "*",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1"
+  },
+  "expected": "explicitDeny",
+  "policies": "devBoundary"
+ },
+ {
+  "group": "本番の上限（読み取りだけ）",
+  "scenario": "EC2 の一覧",
+  "action": "ec2:DescribeInstances",
+  "resource": "*",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1"
+  },
+  "expected": "allowed",
+  "policies": "prodBoundary"
+ },
+ {
+  "group": "本番の上限（読み取りだけ）",
+  "scenario": "CloudTrail のイベント履歴",
+  "action": "cloudtrail:LookupEvents",
+  "resource": "*",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1"
+  },
+  "expected": "allowed",
+  "policies": "prodBoundary"
+ },
+ {
+  "group": "本番の上限（読み取りだけ）",
+  "scenario": "バケットポリシーを読む",
+  "action": "s3:GetBucketPolicy",
+  "resource": "arn:aws:s3:::example-prod-bucket",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1"
+  },
+  "expected": "allowed",
+  "policies": "prodBoundary"
+ },
+ {
+  "group": "本番の上限（読み取りだけ）",
+  "scenario": "Cost Explorer（料金のかかる読み取り）",
+  "action": "ce:GetCostAndUsage",
+  "resource": "arn:aws:billing::111122223333:billingview/primary",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1"
+  },
+  "expected": "allowed",
+  "policies": "prodBoundary"
+ },
+ {
+  "group": "本番の上限（読み取りだけ）",
+  "scenario": "EC2 を起動",
+  "action": "ec2:RunInstances",
+  "resource": "arn:aws:ec2:ap-northeast-1:111122223333:instance/i-0example",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1"
+  },
+  "expected": "implicitDeny",
+  "policies": "prodBoundary"
+ },
+ {
+  "group": "本番の上限（読み取りだけ）",
+  "scenario": "EC2 を終了",
+  "action": "ec2:TerminateInstances",
+  "resource": "arn:aws:ec2:ap-northeast-1:111122223333:instance/i-0example",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1"
+  },
+  "expected": "implicitDeny",
+  "policies": "prodBoundary"
+ },
+ {
+  "group": "本番の上限（読み取りだけ）",
+  "scenario": "S3 にオブジェクトを置く",
+  "action": "s3:PutObject",
+  "resource": "arn:aws:s3:::example-prod-bucket/a.txt",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1"
+  },
+  "expected": "implicitDeny",
+  "policies": "prodBoundary"
+ },
+ {
+  "group": "本番の上限（読み取りだけ）",
+  "scenario": "S3 のオブジェクトの中身を読む",
+  "action": "s3:GetObject",
+  "resource": "arn:aws:s3:::example-prod-bucket/a.txt",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1"
+  },
+  "expected": "implicitDeny",
+  "policies": "prodBoundary"
+ },
+ {
+  "group": "本番の上限（読み取りだけ）",
+  "scenario": "シークレットの値を読む",
+  "action": "secretsmanager:GetSecretValue",
+  "resource": "arn:aws:secretsmanager:ap-northeast-1:111122223333:secret:example-AbCdEf",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1"
+  },
+  "expected": "implicitDeny",
+  "policies": "prodBoundary"
+ },
+ {
+  "group": "本番の上限（読み取りだけ）",
+  "scenario": "KMS で復号する",
+  "action": "kms:Decrypt",
+  "resource": "arn:aws:kms:ap-northeast-1:111122223333:key/1234abcd-12ab-34cd-56ef-1234567890ab",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1"
+  },
+  "expected": "implicitDeny",
+  "policies": "prodBoundary"
+ },
+ {
+  "group": "本番の上限（読み取りだけ）",
+  "scenario": "ロールを作る",
+  "action": "iam:CreateRole",
+  "resource": "arn:aws:iam::111122223333:role/example-app",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1"
+  },
+  "expected": "implicitDeny",
+  "policies": "prodBoundary"
+ },
+ {
+  "group": "SCP（AI のロールだけ）",
+  "scenario": "AI がアクセスキーを作る",
+  "action": "iam:CreateAccessKey",
+  "resource": "arn:aws:iam::111122223333:user/example",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1"
+  },
+  "expected": "explicitDeny",
+  "policies": "scpGuard",
+  "principal": "ai"
+ },
+ {
+  "group": "SCP（AI のロールだけ）",
+  "scenario": "人がアクセスキーを作る（SCP の対象外）",
+  "action": "iam:CreateAccessKey",
+  "resource": "arn:aws:iam::111122223333:user/example",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1"
+  },
+  "expected": "allowed",
+  "policies": "scpGuard",
+  "principal": "human"
+ },
+ {
+  "group": "SCP（AI のロールだけ）",
+  "scenario": "AI が CloudTrail を止める",
+  "action": "cloudtrail:StopLogging",
+  "resource": "arn:aws:cloudtrail:ap-northeast-1:111122223333:trail/example",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1"
+  },
+  "expected": "explicitDeny",
+  "policies": "scpGuard",
+  "principal": "ai"
+ },
+ {
+  "group": "SCP（AI のロールだけ）",
+  "scenario": "AI が決めたリージョンの外で起動",
+  "action": "ec2:RunInstances",
+  "resource": "arn:aws:ec2:eu-west-1:111122223333:instance/i-0example",
+  "context": {
+   "aws:RequestedRegion": "eu-west-1"
+  },
+  "expected": "explicitDeny",
+  "policies": "scpGuard",
+  "principal": "ai"
+ },
+ {
+  "group": "SCP（AI のロールだけ）",
+  "scenario": "人が決めたリージョンの外で起動（SCP の対象外）",
+  "action": "ec2:RunInstances",
+  "resource": "arn:aws:ec2:eu-west-1:111122223333:instance/i-0example",
+  "context": {
+   "aws:RequestedRegion": "eu-west-1"
+  },
+  "expected": "allowed",
+  "policies": "scpGuard",
+  "principal": "human"
+ },
+ {
+  "group": "SCP（AI のロールだけ）",
+  "scenario": "AI が決めたリージョンで起動",
+  "action": "ec2:RunInstances",
+  "resource": "arn:aws:ec2:ap-northeast-1:111122223333:instance/i-0example",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1"
+  },
+  "expected": "allowed",
+  "policies": "scpGuard",
+  "principal": "ai"
+ },
+ {
+  "group": "SCP（本番の AI は読み取りだけ）",
+  "scenario": "AI が EC2 の一覧を読む",
+  "action": "ec2:DescribeInstances",
+  "resource": "*",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1"
+  },
+  "expected": "allowed",
+  "policies": "scpProd",
+  "principal": "ai"
+ },
+ {
+  "group": "SCP（本番の AI は読み取りだけ）",
+  "scenario": "AI が EC2 を終了",
+  "action": "ec2:TerminateInstances",
+  "resource": "arn:aws:ec2:ap-northeast-1:111122223333:instance/i-0example",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1"
+  },
+  "expected": "explicitDeny",
+  "policies": "scpProd",
+  "principal": "ai"
+ },
+ {
+  "group": "SCP（本番の AI は読み取りだけ）",
+  "scenario": "AI が S3 に置く",
+  "action": "s3:PutObject",
+  "resource": "arn:aws:s3:::example-prod-bucket/a.txt",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1"
+  },
+  "expected": "explicitDeny",
+  "policies": "scpProd",
+  "principal": "ai"
+ },
+ {
+  "group": "SCP（本番の AI は読み取りだけ）",
+  "scenario": "人が EC2 を終了（SCP の対象外）",
+  "action": "ec2:TerminateInstances",
+  "resource": "arn:aws:ec2:ap-northeast-1:111122223333:instance/i-0example",
+  "context": {
+   "aws:RequestedRegion": "ap-northeast-1"
+  },
+  "expected": "allowed",
+  "policies": "scpProd",
+  "principal": "human"
+ },
+ {
+  "group": "AI のロールの信頼ポリシー",
+  "scenario": "人（IAM Identity Center）がセッション名 ai-agent-claude で借りる",
+  "action": "sts:AssumeRole",
+  "resource": "arn:aws:iam::111122223333:role/ai-agent-dev",
+  "context": {
+   "sts:RoleSessionName": "ai-agent-claude"
+  },
+  "expected": "allowed",
+  "policies": "trust",
+  "principal": "sso"
+ },
+ {
+  "group": "AI のロールの信頼ポリシー",
+  "scenario": "人がセッション名を付けずに借りる（ai-agent- で始まらない）",
+  "action": "sts:AssumeRole",
+  "resource": "arn:aws:iam::111122223333:role/ai-agent-dev",
+  "context": {
+   "sts:RoleSessionName": "botocore-session-1700000000"
+  },
+  "expected": "implicitDeny",
+  "policies": "trust",
+  "principal": "sso"
+ },
+ {
+  "group": "AI のロールの信頼ポリシー",
+  "scenario": "IAM の利用者が借りる",
+  "action": "sts:AssumeRole",
+  "resource": "arn:aws:iam::111122223333:role/ai-agent-dev",
+  "context": {
+   "sts:RoleSessionName": "ai-agent-claude"
+  },
+  "expected": "implicitDeny",
+  "policies": "trust",
+  "principal": "user"
+ },
+ {
+  "group": "AI のロールの信頼ポリシー",
+  "scenario": "ほかのアカウントの人が借りる",
+  "action": "sts:AssumeRole",
+  "resource": "arn:aws:iam::111122223333:role/ai-agent-dev",
+  "context": {
+   "sts:RoleSessionName": "ai-agent-claude"
+  },
+  "expected": "implicitDeny",
+  "policies": "trust",
+  "principal": "ssoOther"
+ },
+ {
+  "group": "AI のロールの信頼ポリシー",
+  "scenario": "借りるときに SourceIdentity を ai-agent-claude にする",
+  "action": "sts:SetSourceIdentity",
+  "resource": "arn:aws:iam::111122223333:role/ai-agent-dev",
+  "context": {
+   "sts:SourceIdentity": "ai-agent-claude"
+  },
+  "expected": "allowed",
+  "policies": "trust",
+  "principal": "sso"
+ },
+ {
+  "group": "AI のロールの信頼ポリシー",
+  "scenario": "借りるときに SourceIdentity を人の名前にする",
+  "action": "sts:SetSourceIdentity",
+  "resource": "arn:aws:iam::111122223333:role/ai-agent-dev",
+  "context": {
+   "sts:SourceIdentity": "example-person"
+  },
+  "expected": "implicitDeny",
+  "policies": "trust",
+  "principal": "sso"
+ }
+]

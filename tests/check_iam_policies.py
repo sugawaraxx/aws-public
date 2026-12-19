@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""policies/iam/ の IAM ポリシーを、AWS の公式の Service Reference と照らして検査する。
+"""policies/iam/（信頼ポリシーの policies/iam/trust/ を含む）と policies/scp/ のポリシーを、
+AWS の公式の Service Reference と照らして検査する。
 
 AWS のアカウントには接続しない。認証情報も読まない。使うのは、AWS が公開している
 Service Authorization Reference の機械可読版（認証の要らない JSON）だけ。
@@ -22,12 +23,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 POLICY_DIR = ROOT / "policies" / "iam"
+TRUST_DIR = POLICY_DIR / "trust"
+SCP_DIR = ROOT / "policies" / "scp"
+# 管理ポリシーは空白を除いて 6,144 文字、SCP は 5,120 文字まで
+SIZE_LIMIT = {"managed": 6144, "trust": 2048, "scp": 5120}
 SAR_URL = "https://servicereference.us-east-1.amazonaws.com/v1/{svc}/{svc}.json"
 
 # どのサービスにも付く、リクエストの情報の条件キー（Service Reference には載らない）
 GLOBAL_REQUEST_KEYS = {
     "aws:SourceIp", "aws:SecureTransport", "aws:CurrentTime", "aws:PrincipalArn",
-    "aws:RequestedRegion", "aws:MultiFactorAuthPresent",
+    "aws:RequestedRegion", "aws:MultiFactorAuthPresent", "aws:SourceIdentity", "aws:PrincipalAccount",
 }
 
 # 読み取りでも1回ごとに料金がかかるサービス（Cost Explorer の API は1回 $0.01）。
@@ -84,28 +89,36 @@ def key_matches(policy_key: str, sar_key: str) -> bool:
     return False
 
 
-def check_policy(path: Path, sars: dict[str, dict], download: bool, sar_dir: Path, rows: list, problems: list):
+def check_policy(path: Path, sars: dict[str, dict], download: bool, sar_dir: Path, rows: list, problems: list, kind: str = "managed"):
     doc = json.loads(path.read_text())
-    name = path.name
+    name = str(path.relative_to(ROOT / "policies"))
     if doc.get("Version") != "2012-10-17":
         problems.append(f"{name}: Version が 2012-10-17 ではない")
     sids = [s.get("Sid") for s in doc["Statement"]]
     if len(sids) != len(set(sids)):
         problems.append(f"{name}: Sid が重複している")
     compact = len(json.dumps(doc, separators=(",", ":")))
-    if compact > 6144:
-        problems.append(f"{name}: 空白を除いて {compact} 文字（管理ポリシーの上限 6,144 を超える）")
-    rows.append(("size", name, compact))
+    limit = SIZE_LIMIT[kind]
+    if compact > limit:
+        problems.append(f"{name}: 空白を除いて {compact} 文字（上限 {limit:,} を超える）")
+    rows.append(("size", name, compact, limit))
 
     for st in doc["Statement"]:
         sid = st.get("Sid", "?")
         if st.get("Effect") not in ("Allow", "Deny"):
             problems.append(f"{name}/{sid}: Effect が Allow / Deny ではない")
-        if "Action" not in st or "Resource" not in st:
-            problems.append(f"{name}/{sid}: Action か Resource が無い")
+        act_key = "Action" if "Action" in st else "NotAction"
+        if act_key not in st or ("Resource" not in st and kind != "trust") or (kind == "trust" and "Principal" not in st):
+            problems.append(f"{name}/{sid}: Action（NotAction）か Resource（信頼ポリシーでは Principal）が無い")
             continue
-        services = {act.partition(":")[0] for act in as_list(st["Action"])}
-        if services & PAID_SERVICES and not sid.startswith(PAID_SID_PREFIX):
+        if kind == "trust":
+            st = dict(st, Resource="*")
+        if kind == "scp" and st.get("Effect") == "Allow" and act_key == "NotAction":
+            problems.append(f"{name}/{sid}: SCP の Allow で NotAction は使えない")
+        negated = act_key == "NotAction"
+        services = {act.partition(":")[0] for act in as_list(st[act_key]) if act != "*"}
+        grants = st.get("Effect") == "Allow" and not negated
+        if grants and services & PAID_SERVICES and not sid.startswith(PAID_SID_PREFIX):
             problems.append(f"{name}/{sid}: 料金のかかる読み取り（{', '.join(sorted(services & PAID_SERVICES))}）が、Sid が {PAID_SID_PREFIX} で始まる文に分かれていない")
         if sid.startswith(PAID_SID_PREFIX) and services - PAID_SERVICES:
             problems.append(f"{name}/{sid}: 料金のかかる読み取りの文に、ほかのサービス（{', '.join(sorted(services - PAID_SERVICES))}）が混ざっている")
@@ -115,7 +128,10 @@ def check_policy(path: Path, sars: dict[str, dict], download: bool, sar_dir: Pat
         cond = st.get("Condition", {})
         cond_keys = [k for op in cond.values() for k in op.keys()]
 
-        for act in as_list(st["Action"]):
+        for act in as_list(st[act_key]):
+            if act == "*":
+                rows.append(("action", name, sid, "*", "すべて", "*（すべて）", "—"))
+                continue
             svc, _, pat = act.partition(":")
             if svc not in sars:
                 sars[svc] = load_sar(sar_dir, svc, download)
@@ -141,6 +157,8 @@ def check_policy(path: Path, sars: dict[str, dict], download: bool, sar_dir: Pat
                     types_txt = "*（すべて）"
                 else:
                     types_txt = ",".join(hit_types) if a_res else "（資源の指定なし: *）"
+                if negated:
+                    continue  # NotAction は「この操作を除く」なので、条件キーは除いた操作には当てない
                 if "*" in pat and not cond_keys:
                     continue  # ワイルドカードの展開は、下の IAM の網羅の検査で見る
                 if not cond_keys:
@@ -197,8 +215,9 @@ def main() -> int:
     sars: dict[str, dict] = {"iam": load_sar(args.sar_dir, "iam", args.download)}
     rows: list = []
     problems: list = []
-    for path in sorted(POLICY_DIR.glob("*.json")):
-        check_policy(path, sars, args.download, args.sar_dir, rows, problems)
+    for kind, folder in (("managed", POLICY_DIR), ("trust", TRUST_DIR), ("scp", SCP_DIR)):
+        for path in sorted(folder.glob("*.json")):
+            check_policy(path, sars, args.download, args.sar_dir, rows, problems, kind)
 
     if args.markdown:
         print("| ファイル | Sid | アクション | 実在 | Resource が当たる資源の種類 | 条件キー |")
@@ -209,7 +228,7 @@ def main() -> int:
         print()
         for r in rows:
             if r[0] == "size":
-                print(f"- {r[1]}: 空白を除いて {r[2]} 文字（上限 6,144）")
+                print(f"- {r[1]}: 空白を除いて {r[2]} 文字（上限 {r[3]:,}）")
             if r[0] == "paid":
                 print(f"- {r[1]}: 料金のかかる読み取りは {r[2]} の文だけ（外すときはこの文ごと消す）")
             if r[0] == "iam":
