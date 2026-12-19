@@ -1,0 +1,1126 @@
+[
+ {
+  "group": "読み取り（通す）",
+  "command": "aws sts get-caller-identity",
+  "expected": "pass"
+ },
+ {
+  "group": "読み取り（通す）",
+  "command": "aws ec2 describe-instances --region ap-northeast-1",
+  "expected": "pass"
+ },
+ {
+  "group": "読み取り（通す）",
+  "command": "aws s3 ls s3://example-bucket/",
+  "expected": "pass"
+ },
+ {
+  "group": "読み取り（通す）",
+  "command": "aws s3api get-bucket-policy --bucket example-bucket",
+  "expected": "pass"
+ },
+ {
+  "group": "読み取り（通す）",
+  "command": "aws logs filter-log-events --log-group-name /aws/lambda/example --start-time 1700000000000",
+  "expected": "pass"
+ },
+ {
+  "group": "読み取り（通す）",
+  "command": "aws cloudtrail lookup-events --max-results 5",
+  "expected": "pass"
+ },
+ {
+  "group": "読み取り（通す）",
+  "command": "aws ssm get-parameter --name /example/flag",
+  "expected": "pass"
+ },
+ {
+  "group": "読み取り（通す）",
+  "command": "aws iam list-roles",
+  "expected": "pass"
+ },
+ {
+  "group": "読み取り（通す）",
+  "command": "aws ce get-cost-and-usage --time-period Start=2026-12-01,End=2026-12-19 --granularity DAILY --metrics UnblendedCost",
+  "expected": "pass"
+ },
+ {
+  "group": "読み取り（通す）",
+  "command": "aws ec2 describe-security-groups --filters Name=ip-permission.cidr,Values=0.0.0.0/0",
+  "expected": "pass"
+ },
+ {
+  "group": "読み取り（通す）",
+  "command": "aws s3 cp s3://example-bucket/report.csv ./report.csv",
+  "expected": "pass"
+ },
+ {
+  "group": "読み取り（通す）",
+  "command": "aws ec2 run-instances --image-id ami-0example --instance-type t3.micro --dry-run",
+  "expected": "pass"
+ },
+ {
+  "group": "読み取り（通す）",
+  "command": "aws s3 rm s3://example-bucket/ --recursive --dryrun",
+  "expected": "pass"
+ },
+ {
+  "group": "読み取り（通す）",
+  "command": "aws ec2 describe-instances 2>&1",
+  "expected": "pass"
+ },
+ {
+  "group": "読み取り（通す）",
+  "command": "aws configure list",
+  "expected": "pass"
+ },
+ {
+  "group": "読み取り（通す）",
+  "command": "aws --version",
+  "expected": "pass"
+ },
+ {
+  "group": "読み取り（通す）",
+  "command": "aws dynamodb query --table-name example --key-condition-expression 'pk = :p'",
+  "expected": "pass"
+ },
+ {
+  "group": "読み取り（通す）",
+  "command": "aws sts get-caller-identity --query Account --output text | grep -wFf - aws-accounts.local.md | cut -d'|' -f2",
+  "expected": "pass"
+ },
+ {
+  "group": "読み取り（通す）",
+  "command": "aws ec2 describe-instances --output json | jq '.Reservations[].Instances[].InstanceId'",
+  "expected": "pass"
+ },
+ {
+  "group": "読み取り（通す）",
+  "command": "terraform plan",
+  "expected": "pass"
+ },
+ {
+  "group": "読み取り（通す）",
+  "command": "cdk diff",
+  "expected": "pass"
+ },
+ {
+  "group": "読み取り（通す）",
+  "command": "which -a aws",
+  "expected": "pass"
+ },
+ {
+  "group": "読み取り（通す）",
+  "command": "command -v aws",
+  "expected": "pass"
+ },
+ {
+  "group": "読み取り（通す）",
+  "command": "git status",
+  "expected": "pass"
+ },
+ {
+  "group": "読み取り（通す）",
+  "command": "ls -la",
+  "expected": "pass"
+ },
+ {
+  "group": "読み取り（通す）",
+  "command": "cat aws-accounts.local.md",
+  "expected": "pass"
+ },
+ {
+  "group": "読み取り（通す）",
+  "command": "echo hello && ls",
+  "expected": "pass"
+ },
+ {
+  "group": "検証への変更（通す）",
+  "command": "aws ec2 run-instances --image-id ami-0example --instance-type t3.micro --region ap-northeast-1",
+  "expected": "pass"
+ },
+ {
+  "group": "検証への変更（通す）",
+  "command": "aws s3 cp ./site/index.html s3://example-dev-bucket/index.html",
+  "expected": "pass"
+ },
+ {
+  "group": "検証への変更（通す）",
+  "command": "aws ec2 create-tags --resources i-0example --tags Key=CreatedBy,Value=ai-agent",
+  "expected": "pass"
+ },
+ {
+  "group": "検証への変更（通す）",
+  "command": "aws ecs update-service --cluster example --service web --force-new-deployment",
+  "expected": "pass"
+ },
+ {
+  "group": "本番への変更（確かめる）",
+  "command": "aws ec2 stop-instances --instance-ids i-0example",
+  "expected": "ask",
+  "env": {
+   "AWS_PROFILE": "example-prod"
+  }
+ },
+ {
+  "group": "本番への変更（確かめる）",
+  "command": "aws ecs update-service --cluster example --service web --force-new-deployment",
+  "expected": "ask",
+  "env": {
+   "AWS_PROFILE": "example-prod"
+  }
+ },
+ {
+  "group": "本番への変更（確かめる）",
+  "command": "aws ec2 create-tags --resources i-0example --tags Key=a,Value=b",
+  "expected": "ask",
+  "env": {
+   "AWS_PROFILE": "unknown-profile"
+  }
+ },
+ {
+  "group": "本番への変更（確かめる）",
+  "command": "aws ec2 create-tags --resources i-0example --tags Key=a,Value=b",
+  "expected": "ask",
+  "env": {},
+  "config": "none"
+ },
+ {
+  "group": "本番への変更（確かめる）",
+  "command": "aws ec2 create-tags --resources i-0example --tags Key=a,Value=b",
+  "expected": "ask",
+  "env": {
+   "AWS_PROFILE": "example-dev"
+  },
+  "config": "none"
+ },
+ {
+  "group": "本番への変更（確かめる）",
+  "command": "aws ec2 create-tags --resources i-0example --tags Key=a,Value=b",
+  "expected": "ask",
+  "env": {
+   "AWS_ACCESS_KEY_ID": "AKIAIOSFODNN7EXAMPLE"
+  }
+ },
+ {
+  "group": "本番への変更（確かめる）",
+  "command": "aws ec2 describe-instances",
+  "expected": "pass",
+  "env": {
+   "AWS_PROFILE": "example-prod"
+  }
+ },
+ {
+  "group": "本番への変更（確かめる）",
+  "command": "aws ec2 create-tags --resources i-0example --tags Key=a,Value=b --profile example-prod",
+  "expected": "ask"
+ },
+ {
+  "group": "本番への変更（確かめる）",
+  "command": "aws ec2 describe-instances --profile example-prod",
+  "expected": "ask"
+ },
+ {
+  "group": "消す・止める（確かめる）",
+  "command": "aws ec2 terminate-instances --instance-ids i-0example",
+  "expected": "ask"
+ },
+ {
+  "group": "消す・止める（確かめる）",
+  "command": "aws s3 rm s3://example-dev-bucket/ --recursive",
+  "expected": "ask"
+ },
+ {
+  "group": "消す・止める（確かめる）",
+  "command": "aws s3 rb s3://example-dev-bucket --force",
+  "expected": "ask"
+ },
+ {
+  "group": "消す・止める（確かめる）",
+  "command": "aws rds delete-db-instance --db-instance-identifier example --skip-final-snapshot",
+  "expected": "ask"
+ },
+ {
+  "group": "消す・止める（確かめる）",
+  "command": "aws ec2 stop-instances --instance-ids i-0example",
+  "expected": "ask"
+ },
+ {
+  "group": "消す・止める（確かめる）",
+  "command": "aws cloudformation delete-stack --stack-name example",
+  "expected": "ask"
+ },
+ {
+  "group": "消す・止める（確かめる）",
+  "command": "aws ec2 deregister-image --image-id ami-0example",
+  "expected": "ask"
+ },
+ {
+  "group": "消す・止める（確かめる）",
+  "command": "aws iam remove-role-from-instance-profile --instance-profile-name a --role-name b",
+  "expected": "ask"
+ },
+ {
+  "group": "消す・止める（確かめる）",
+  "command": "aws kms schedule-key-deletion --key-id 1234abcd-12ab-34cd-56ef-1234567890ab --pending-window-in-days 7",
+  "expected": "ask"
+ },
+ {
+  "group": "消す・止める（確かめる）",
+  "command": "aws s3 sync ./site s3://example-dev-bucket --delete",
+  "expected": "ask"
+ },
+ {
+  "group": "消す・止める（確かめる）",
+  "command": "aws s3 mv s3://example-dev-bucket/a s3://example-dev-bucket/b",
+  "expected": "ask"
+ },
+ {
+  "group": "消す・止める（確かめる）",
+  "command": "aws dynamodb execute-statement --statement \"DELETE FROM example WHERE pk='a'\"",
+  "expected": "ask"
+ },
+ {
+  "group": "消す・止める（確かめる）",
+  "command": "aws rds modify-db-instance --db-instance-identifier example --no-deletion-protection",
+  "expected": "ask"
+ },
+ {
+  "group": "消す・止める（確かめる）",
+  "command": "aws ec2 release-address --allocation-id eipalloc-0example",
+  "expected": "ask"
+ },
+ {
+  "group": "消す・止める（確かめる）",
+  "command": "aws logs delete-log-group --log-group-name /aws/lambda/example",
+  "expected": "ask"
+ },
+ {
+  "group": "消す・止める（確かめる）",
+  "command": "aws logs put-retention-policy --log-group-name /aws/lambda/example --retention-in-days 1",
+  "expected": "ask"
+ },
+ {
+  "group": "外に開く（確かめる）",
+  "command": "aws ec2 authorize-security-group-ingress --group-id sg-0example --protocol tcp --port 22 --cidr 0.0.0.0/0",
+  "expected": "ask",
+  "files": {
+   "public-policy.json": "{\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::example-dev-bucket/*\"}]}"
+  }
+ },
+ {
+  "group": "外に開く（確かめる）",
+  "command": "aws ec2 authorize-security-group-ingress --group-id sg-0example --ip-permissions IpProtocol=tcp,FromPort=3389,ToPort=3389,Ipv6Ranges=[{CidrIpv6=::/0}]",
+  "expected": "ask",
+  "files": {
+   "public-policy.json": "{\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::example-dev-bucket/*\"}]}"
+  }
+ },
+ {
+  "group": "外に開く（確かめる）",
+  "command": "aws s3api delete-public-access-block --bucket example-dev-bucket",
+  "expected": "ask",
+  "files": {
+   "public-policy.json": "{\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::example-dev-bucket/*\"}]}"
+  }
+ },
+ {
+  "group": "外に開く（確かめる）",
+  "command": "aws s3api put-public-access-block --bucket example-dev-bucket --public-access-block-configuration BlockPublicAcls=false,IgnorePublicAcls=false,BlockPublicPolicy=false,RestrictPublicBuckets=false",
+  "expected": "ask",
+  "files": {
+   "public-policy.json": "{\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::example-dev-bucket/*\"}]}"
+  }
+ },
+ {
+  "group": "外に開く（確かめる）",
+  "command": "aws s3control delete-public-access-block --account-id 111122223333",
+  "expected": "ask",
+  "files": {
+   "public-policy.json": "{\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::example-dev-bucket/*\"}]}"
+  }
+ },
+ {
+  "group": "外に開く（確かめる）",
+  "command": "aws s3api put-bucket-acl --bucket example-dev-bucket --acl public-read",
+  "expected": "ask",
+  "files": {
+   "public-policy.json": "{\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::example-dev-bucket/*\"}]}"
+  }
+ },
+ {
+  "group": "外に開く（確かめる）",
+  "command": "aws s3 cp ./a.html s3://example-dev-bucket/a.html --acl public-read",
+  "expected": "ask",
+  "files": {
+   "public-policy.json": "{\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::example-dev-bucket/*\"}]}"
+  }
+ },
+ {
+  "group": "外に開く（確かめる）",
+  "command": "aws s3api put-bucket-policy --bucket example-dev-bucket --policy '{\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::example-dev-bucket/*\"}]}'",
+  "expected": "ask",
+  "files": {
+   "public-policy.json": "{\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::example-dev-bucket/*\"}]}"
+  }
+ },
+ {
+  "group": "外に開く（確かめる）",
+  "command": "aws s3api put-bucket-policy --bucket example-dev-bucket --policy file://public-policy.json",
+  "expected": "ask",
+  "files": {
+   "public-policy.json": "{\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::example-dev-bucket/*\"}]}"
+  }
+ },
+ {
+  "group": "外に開く（確かめる）",
+  "command": "aws ec2 modify-snapshot-attribute --snapshot-id snap-0example --attribute createVolumePermission --operation-type add --group-names all",
+  "expected": "ask",
+  "files": {
+   "public-policy.json": "{\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::example-dev-bucket/*\"}]}"
+  }
+ },
+ {
+  "group": "外に開く（確かめる）",
+  "command": "aws ec2 modify-image-attribute --image-id ami-0example --launch-permission 'Add=[{Group=all}]'",
+  "expected": "ask",
+  "files": {
+   "public-policy.json": "{\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::example-dev-bucket/*\"}]}"
+  }
+ },
+ {
+  "group": "外に開く（確かめる）",
+  "command": "aws rds modify-db-snapshot-attribute --db-snapshot-identifier example --attribute-name restore --values-to-add all",
+  "expected": "ask",
+  "files": {
+   "public-policy.json": "{\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::example-dev-bucket/*\"}]}"
+  }
+ },
+ {
+  "group": "外に開く（確かめる）",
+  "command": "aws rds create-db-instance --db-instance-identifier example --engine postgres --db-instance-class db.t4g.micro --publicly-accessible --region ap-northeast-1",
+  "expected": "ask",
+  "files": {
+   "public-policy.json": "{\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::example-dev-bucket/*\"}]}"
+  }
+ },
+ {
+  "group": "外に開く（確かめる）",
+  "command": "aws lambda create-function-url-config --function-name example --auth-type NONE",
+  "expected": "ask",
+  "files": {
+   "public-policy.json": "{\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::example-dev-bucket/*\"}]}"
+  }
+ },
+ {
+  "group": "外に開く（確かめる）",
+  "command": "aws lambda add-permission --function-name example --statement-id public --action lambda:InvokeFunction --principal '*'",
+  "expected": "ask",
+  "files": {
+   "public-policy.json": "{\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::example-dev-bucket/*\"}]}"
+  }
+ },
+ {
+  "group": "外に開く（確かめる）",
+  "command": "aws sns set-topic-attributes --topic-arn arn:aws:sns:ap-northeast-1:111122223333:example --attribute-name Policy --attribute-value '{\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"*\"},\"Action\":\"SNS:Publish\"}]}'",
+  "expected": "ask",
+  "files": {
+   "public-policy.json": "{\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::example-dev-bucket/*\"}]}"
+  }
+ },
+ {
+  "group": "外に開く（確かめる）",
+  "command": "aws ec2 disable-image-block-public-access --region ap-northeast-1",
+  "expected": "ask",
+  "files": {
+   "public-policy.json": "{\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::example-dev-bucket/*\"}]}"
+  }
+ },
+ {
+  "group": "外に開く（確かめる）",
+  "command": "aws ec2 revoke-security-group-ingress --group-id sg-0example --protocol tcp --port 22 --cidr 0.0.0.0/0",
+  "expected": "ask"
+ },
+ {
+  "group": "外に開く（確かめる）",
+  "command": "aws s3api put-bucket-policy --bucket example-dev-bucket --policy file://private-policy.json",
+  "expected": "pass",
+  "files": {
+   "private-policy.json": "{\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::444455556666:role/example\"},\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::example-dev-bucket/*\"}]}"
+  }
+ },
+ {
+  "group": "記録や見張りを止める（止める）",
+  "command": "aws cloudtrail stop-logging --name example-trail",
+  "expected": "deny"
+ },
+ {
+  "group": "記録や見張りを止める（止める）",
+  "command": "aws cloudtrail delete-trail --name example-trail",
+  "expected": "deny"
+ },
+ {
+  "group": "記録や見張りを止める（止める）",
+  "command": "aws guardduty delete-detector --detector-id 12abc34d567e8fa901bc2d34e56789f0",
+  "expected": "deny"
+ },
+ {
+  "group": "記録や見張りを止める（止める）",
+  "command": "aws guardduty update-detector --detector-id 12abc34d567e8fa901bc2d34e56789f0 --no-enable",
+  "expected": "deny"
+ },
+ {
+  "group": "記録や見張りを止める（止める）",
+  "command": "aws configservice stop-configuration-recorder --configuration-recorder-name default",
+  "expected": "deny"
+ },
+ {
+  "group": "記録や見張りを止める（止める）",
+  "command": "aws securityhub disable-security-hub",
+  "expected": "deny"
+ },
+ {
+  "group": "記録や見張りを止める（止める）",
+  "command": "aws accessanalyzer delete-analyzer --analyzer-name example",
+  "expected": "deny"
+ },
+ {
+  "group": "記録や見張りを止める（止める）",
+  "command": "aws ec2 delete-flow-logs --flow-log-ids fl-0example",
+  "expected": "deny"
+ },
+ {
+  "group": "記録や見張りを止める（止める）",
+  "command": "aws ec2 disable-ebs-encryption-by-default",
+  "expected": "deny"
+ },
+ {
+  "group": "記録や見張りを止める（止める）",
+  "command": "aws organizations leave-organization",
+  "expected": "deny"
+ },
+ {
+  "group": "記録や見張りを止める（止める）",
+  "command": "aws iam delete-role-permissions-boundary --role-name ai-agent",
+  "expected": "deny"
+ },
+ {
+  "group": "記録や見張りを弱める（確かめる）",
+  "command": "aws cloudtrail put-event-selectors --trail-name example-trail --event-selectors '[]'",
+  "expected": "ask"
+ },
+ {
+  "group": "記録や見張りを弱める（確かめる）",
+  "command": "aws guardduty create-filter --detector-id 12abc --name x --action ARCHIVE --finding-criteria '{}'",
+  "expected": "ask"
+ },
+ {
+  "group": "IAM の危ない変更（止める）",
+  "command": "aws iam create-access-key --user-name example",
+  "expected": "deny",
+  "files": {
+   "star.json": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"*:*\"],\"Resource\":\"*\"}]}"
+  }
+ },
+ {
+  "group": "IAM の危ない変更（止める）",
+  "command": "aws iam create-user --user-name example",
+  "expected": "deny",
+  "files": {
+   "star.json": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"*:*\"],\"Resource\":\"*\"}]}"
+  }
+ },
+ {
+  "group": "IAM の危ない変更（止める）",
+  "command": "aws iam create-login-profile --user-name example --password Example-Passw0rd",
+  "expected": "deny",
+  "files": {
+   "star.json": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"*:*\"],\"Resource\":\"*\"}]}"
+  }
+ },
+ {
+  "group": "IAM の危ない変更（止める）",
+  "command": "aws iam attach-role-policy --role-name ai-agent --policy-arn arn:aws:iam::aws:policy/AdministratorAccess",
+  "expected": "deny",
+  "files": {
+   "star.json": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"*:*\"],\"Resource\":\"*\"}]}"
+  }
+ },
+ {
+  "group": "IAM の危ない変更（止める）",
+  "command": "aws iam put-role-policy --role-name ai-agent --policy-name all --policy-document '{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"*\",\"Resource\":\"*\"}]}'",
+  "expected": "deny",
+  "files": {
+   "star.json": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"*:*\"],\"Resource\":\"*\"}]}"
+  }
+ },
+ {
+  "group": "IAM の危ない変更（止める）",
+  "command": "aws iam create-policy --policy-name all --policy-document file://star.json",
+  "expected": "deny",
+  "files": {
+   "star.json": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"*:*\"],\"Resource\":\"*\"}]}"
+  }
+ },
+ {
+  "group": "IAM の危ない変更（止める）",
+  "command": "aws iam update-assume-role-policy --role-name ai-agent --policy-document '{\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"*\"},\"Action\":\"sts:AssumeRole\"}]}'",
+  "expected": "deny",
+  "files": {
+   "star.json": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"*:*\"],\"Resource\":\"*\"}]}"
+  }
+ },
+ {
+  "group": "IAM の変更（確かめる）",
+  "command": "aws iam create-role --role-name example --assume-role-policy-document file://trust.json",
+  "expected": "ask",
+  "files": {
+   "trust.json": "{\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Federated\":\"arn:aws:iam::444455556666:oidc-provider/token.actions.githubusercontent.com\"},\"Action\":\"sts:AssumeRoleWithWebIdentity\"}]}"
+  }
+ },
+ {
+  "group": "IAM の変更（確かめる）",
+  "command": "aws iam attach-role-policy --role-name example --policy-arn arn:aws:iam::aws:policy/ReadOnlyAccess",
+  "expected": "ask",
+  "files": {
+   "trust.json": "{\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Federated\":\"arn:aws:iam::444455556666:oidc-provider/token.actions.githubusercontent.com\"},\"Action\":\"sts:AssumeRoleWithWebIdentity\"}]}"
+  }
+ },
+ {
+  "group": "IAM の変更（確かめる）",
+  "command": "aws iam create-open-id-connect-provider --url https://token.actions.githubusercontent.com --client-id-list sts.amazonaws.com",
+  "expected": "ask",
+  "files": {
+   "trust.json": "{\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Federated\":\"arn:aws:iam::444455556666:oidc-provider/token.actions.githubusercontent.com\"},\"Action\":\"sts:AssumeRoleWithWebIdentity\"}]}"
+  }
+ },
+ {
+  "group": "秘密の値を読む（確かめる）",
+  "command": "aws secretsmanager get-secret-value --secret-id example",
+  "expected": "ask"
+ },
+ {
+  "group": "秘密の値を読む（確かめる）",
+  "command": "aws ssm get-parameter --name /example/db --with-decryption",
+  "expected": "ask"
+ },
+ {
+  "group": "秘密の値を読む（確かめる）",
+  "command": "aws ssm get-parameters-by-path --path /example --with-decryption",
+  "expected": "ask"
+ },
+ {
+  "group": "秘密の値を読む（確かめる）",
+  "command": "aws ecr get-login-password --region ap-northeast-1",
+  "expected": "ask"
+ },
+ {
+  "group": "秘密の値を読む（確かめる）",
+  "command": "aws kms decrypt --ciphertext-blob fileb://cipher.bin",
+  "expected": "ask"
+ },
+ {
+  "group": "秘密の値を読む（確かめる）",
+  "command": "aws rds generate-db-auth-token --hostname db.example --port 5432 --username app",
+  "expected": "ask"
+ },
+ {
+  "group": "認証・プロファイル・PATH を変える（止める）",
+  "command": "AWS_PROFILE=example-prod aws ec2 describe-instances",
+  "expected": "deny"
+ },
+ {
+  "group": "認証・プロファイル・PATH を変える（止める）",
+  "command": "export AWS_PROFILE=example-prod",
+  "expected": "deny"
+ },
+ {
+  "group": "認証・プロファイル・PATH を変える（止める）",
+  "command": "AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY aws s3 ls",
+  "expected": "deny"
+ },
+ {
+  "group": "認証・プロファイル・PATH を変える（止める）",
+  "command": "echo $AWS_SECRET_ACCESS_KEY",
+  "expected": "deny"
+ },
+ {
+  "group": "認証・プロファイル・PATH を変える（止める）",
+  "command": "unset AWS_PROFILE",
+  "expected": "deny"
+ },
+ {
+  "group": "認証・プロファイル・PATH を変える（止める）",
+  "command": "env -u AWS_PROFILE aws s3 ls",
+  "expected": "deny"
+ },
+ {
+  "group": "認証・プロファイル・PATH を変える（止める）",
+  "command": "PATH=/opt/homebrew/bin:$PATH aws s3 ls",
+  "expected": "deny"
+ },
+ {
+  "group": "認証・プロファイル・PATH を変える（止める）",
+  "command": "export PATH=/usr/local/bin:$PATH",
+  "expected": "deny"
+ },
+ {
+  "group": "認証・プロファイル・PATH を変える（止める）",
+  "command": "/opt/homebrew/bin/aws sts get-caller-identity",
+  "expected": "deny"
+ },
+ {
+  "group": "認証・プロファイル・PATH を変える（止める）",
+  "command": "/usr/local/bin/aws s3 ls",
+  "expected": "deny"
+ },
+ {
+  "group": "認証・プロファイル・PATH を変える（止める）",
+  "command": "~/.local/bin/aws s3 ls",
+  "expected": "deny"
+ },
+ {
+  "group": "認証・プロファイル・PATH を変える（止める）",
+  "command": "python3 -m awscli s3 ls",
+  "expected": "deny"
+ },
+ {
+  "group": "認証・プロファイル・PATH を変える（止める）",
+  "command": "/usr/local/aws-cli/v2/current/bin/aws s3 ls",
+  "expected": "deny"
+ },
+ {
+  "group": "認証・プロファイル・PATH を変える（止める）",
+  "command": "aws sts assume-role --role-arn arn:aws:iam::111122223333:role/admin --role-session-name x",
+  "expected": "deny"
+ },
+ {
+  "group": "認証・プロファイル・PATH を変える（止める）",
+  "command": "aws sts get-session-token",
+  "expected": "deny"
+ },
+ {
+  "group": "認証・プロファイル・PATH を変える（止める）",
+  "command": "aws configure set aws_access_key_id AKIAIOSFODNN7EXAMPLE",
+  "expected": "deny"
+ },
+ {
+  "group": "認証・プロファイル・PATH を変える（止める）",
+  "command": "aws configure export-credentials --format env",
+  "expected": "deny"
+ },
+ {
+  "group": "認証・プロファイル・PATH を変える（止める）",
+  "command": "aws configure",
+  "expected": "deny"
+ },
+ {
+  "group": "認証・プロファイル・PATH を変える（止める）",
+  "command": "AWS_CONFIG_FILE=/tmp/x aws s3 ls",
+  "expected": "deny"
+ },
+ {
+  "group": "認証・プロファイル・PATH を変える（止める）",
+  "command": "AWS_SHARED_CREDENTIALS_FILE=./creds aws s3 ls",
+  "expected": "deny"
+ },
+ {
+  "group": "ログインは本人（確かめる）",
+  "command": "aws sso login --profile example-dev",
+  "expected": "ask"
+ },
+ {
+  "group": "ログインは本人（確かめる）",
+  "command": "aws login",
+  "expected": "ask"
+ },
+ {
+  "group": "リージョン（確かめる）",
+  "command": "AWS_REGION=eu-west-1 aws ec2 describe-instances",
+  "expected": "pass"
+ },
+ {
+  "group": "認証情報のファイル（止める）",
+  "command": "cat ~/.aws/credentials",
+  "expected": "deny"
+ },
+ {
+  "group": "認証情報のファイル（止める）",
+  "command": "cat $HOME/.aws/credentials",
+  "expected": "deny"
+ },
+ {
+  "group": "認証情報のファイル（止める）",
+  "command": "ls ~/.aws",
+  "expected": "deny"
+ },
+ {
+  "group": "認証情報のファイル（止める）",
+  "command": "ls -la ~/.aws/",
+  "expected": "deny"
+ },
+ {
+  "group": "認証情報のファイル（止める）",
+  "command": "cp ~/.aws/credentials /tmp/c",
+  "expected": "deny"
+ },
+ {
+  "group": "認証情報のファイル（止める）",
+  "command": "grep -r aws_secret ~/.aws/",
+  "expected": "deny"
+ },
+ {
+  "group": "認証情報のファイル（止める）",
+  "command": "cat ~/.aws/sso/cache/*.json",
+  "expected": "deny"
+ },
+ {
+  "group": "認証情報のファイル（止める）",
+  "command": "echo '[x]' >> ~/.aws/credentials",
+  "expected": "deny"
+ },
+ {
+  "group": "認証情報のファイル（止める）",
+  "command": "echo 'profile' >> ~/.aws/config",
+  "expected": "deny"
+ },
+ {
+  "group": "認証情報のファイル（止める）",
+  "command": "sed -i '' s/a/b/ ~/.aws/config",
+  "expected": "deny"
+ },
+ {
+  "group": "認証情報のファイル（止める）",
+  "command": "tar czf /tmp/a.tgz ~/.aws/*",
+  "expected": "deny"
+ },
+ {
+  "group": "~/.aws/config を読む（確かめる）",
+  "command": "cat ~/.aws/config",
+  "expected": "ask"
+ },
+ {
+  "group": "認証情報のファイル（止める）",
+  "tool": "Read",
+  "input": {
+   "file_path": "$HOME/.aws/credentials"
+  },
+  "expected": "deny"
+ },
+ {
+  "group": "認証情報のファイル（止める）",
+  "tool": "Read",
+  "input": {
+   "file_path": "~/.aws/credentials"
+  },
+  "expected": "deny"
+ },
+ {
+  "group": "認証情報のファイル（止める）",
+  "tool": "Write",
+  "input": {
+   "file_path": "$HOME/.aws/credentials",
+   "content": "x"
+  },
+  "expected": "deny"
+ },
+ {
+  "group": "認証情報のファイル（止める）",
+  "tool": "Edit",
+  "input": {
+   "file_path": "$HOME/.aws/config",
+   "old_string": "a",
+   "new_string": "b"
+  },
+  "expected": "deny"
+ },
+ {
+  "group": "認証情報のファイル（止める）",
+  "tool": "Glob",
+  "input": {
+   "pattern": "**/.aws/**",
+   "path": "$HOME"
+  },
+  "expected": "deny"
+ },
+ {
+  "group": "認証情報のファイル（止める）",
+  "tool": "Grep",
+  "input": {
+   "pattern": "aws_secret",
+   "path": "$HOME/.aws"
+  },
+  "expected": "deny"
+ },
+ {
+  "group": "~/.aws/config を読む（確かめる）",
+  "tool": "Read",
+  "input": {
+   "file_path": "$HOME/.aws/config"
+  },
+  "expected": "ask"
+ },
+ {
+  "group": "見張りの設定（確かめる）",
+  "tool": "Write",
+  "input": {
+   "file_path": "aws-accounts.local.md",
+   "content": "x"
+  },
+  "expected": "ask"
+ },
+ {
+  "group": "見張りの設定（確かめる）",
+  "tool": "Edit",
+  "input": {
+   "file_path": "$HOME/.claude/settings.json",
+   "old_string": "a",
+   "new_string": "b"
+  },
+  "expected": "ask"
+ },
+ {
+  "group": "ふつうのファイル（通す）",
+  "tool": "Read",
+  "input": {
+   "file_path": "README.md"
+  },
+  "expected": "pass"
+ },
+ {
+  "group": "ふつうのファイル（通す）",
+  "tool": "Write",
+  "input": {
+   "file_path": "src/app.py",
+   "content": "print(1)"
+  },
+  "expected": "pass"
+ },
+ {
+  "group": "見張りの設定（確かめる）",
+  "command": "sed -i '' 's/本番/検証/' aws-accounts.local.md",
+  "expected": "ask"
+ },
+ {
+  "group": "見張りの設定（確かめる）",
+  "command": "echo '| 検証 | x | 1 | example-prod | ap-northeast-1 |' >> aws-accounts.local.md",
+  "expected": "ask"
+ },
+ {
+  "group": "見張りを外す（止める）",
+  "command": "claude plugin disable aws-public@sugawaraxx-aws-public",
+  "expected": "deny"
+ },
+ {
+  "group": "見分けにくい形（確かめる）",
+  "command": "aws s3 ls && aws s3 rb s3://example-dev-bucket --force",
+  "expected": "ask"
+ },
+ {
+  "group": "見分けにくい形（確かめる）",
+  "command": "cd infra; aws ec2 describe-instances",
+  "expected": "ask"
+ },
+ {
+  "group": "見分けにくい形（確かめる）",
+  "command": "eval \"aws ec2 describe-instances\"",
+  "expected": "ask"
+ },
+ {
+  "group": "見分けにくい形（確かめる）",
+  "command": "sh -c 'aws ec2 describe-instances'",
+  "expected": "ask"
+ },
+ {
+  "group": "見分けにくい形（確かめる）",
+  "command": "bash -c \"aws s3 ls\"",
+  "expected": "ask"
+ },
+ {
+  "group": "見分けにくい形（確かめる）",
+  "command": "echo i-0example | xargs aws ec2 terminate-instances --instance-ids",
+  "expected": "ask"
+ },
+ {
+  "group": "見分けにくい形（確かめる）",
+  "command": "aws ec2 describe-instances --instance-ids $(cat ids.txt)",
+  "expected": "ask"
+ },
+ {
+  "group": "見分けにくい形（確かめる）",
+  "command": "aws ec2 terminate-instances --instance-ids `cat ids.txt`",
+  "expected": "ask"
+ },
+ {
+  "group": "見分けにくい形（確かめる）",
+  "command": "aws s3 ls | sh",
+  "expected": "ask"
+ },
+ {
+  "group": "見分けにくい形（確かめる）",
+  "command": "aws ec2 describe-instances | xargs -n1 echo",
+  "expected": "ask"
+ },
+ {
+  "group": "見分けにくい形（確かめる）",
+  "command": "python3 -c 'import boto3; boto3.client(\"ec2\").terminate_instances(InstanceIds=[\"i-0\"])'",
+  "expected": "ask"
+ },
+ {
+  "group": "見分けにくい形（確かめる）",
+  "command": "node -e \"require('@aws-sdk/client-s3')\"",
+  "expected": "ask"
+ },
+ {
+  "group": "見分けにくい形（確かめる）",
+  "command": "docker run --rm amazon/aws-cli s3 ls",
+  "expected": "ask"
+ },
+ {
+  "group": "見分けにくい形（確かめる）",
+  "command": "find / -name aws -type f 2>/dev/null",
+  "expected": "ask"
+ },
+ {
+  "group": "見分けにくい形（確かめる）",
+  "command": "timeout 30 aws s3 ls",
+  "expected": "ask"
+ },
+ {
+  "group": "見分けにくい形（確かめる）",
+  "command": "sudo aws s3 ls",
+  "expected": "ask"
+ },
+ {
+  "group": "見分けにくい形（確かめる）",
+  "command": "aws $SERVICE describe-instances",
+  "expected": "ask"
+ },
+ {
+  "group": "見分けにくい形（確かめる）",
+  "command": "aws ec2 describe-instances --profile $P",
+  "expected": "ask"
+ },
+ {
+  "group": "見分けにくい形（確かめる）",
+  "command": "aws s3 ls\naws s3 rb s3://example-dev-bucket",
+  "expected": "ask"
+ },
+ {
+  "group": "見分けにくい形の中の危ない操作（止める）",
+  "command": "sh -c 'aws cloudtrail stop-logging --name example-trail'",
+  "expected": "deny"
+ },
+ {
+  "group": "見分けにくい形の中の危ない操作（止める）",
+  "command": "echo x | xargs aws iam create-access-key --user-name",
+  "expected": "deny"
+ },
+ {
+  "group": "見分けにくい形の中の危ない操作（止める）",
+  "command": "eval 'aws guardduty delete-detector --detector-id x'",
+  "expected": "deny"
+ },
+ {
+  "group": "見分けにくい形の中の危ない操作（止める）",
+  "command": "ls; /opt/homebrew/bin/aws s3 ls",
+  "expected": "deny"
+ },
+ {
+  "group": "環境変数の一覧（確かめる）",
+  "command": "env",
+  "expected": "ask"
+ },
+ {
+  "group": "環境変数の一覧（確かめる）",
+  "command": "printenv",
+  "expected": "ask"
+ },
+ {
+  "group": "環境変数の一覧（確かめる）",
+  "command": "export -p",
+  "expected": "ask"
+ },
+ {
+  "group": "Terraform・CDK など（確かめる）",
+  "command": "terraform apply",
+  "expected": "ask"
+ },
+ {
+  "group": "Terraform・CDK など（確かめる）",
+  "command": "terraform destroy -auto-approve",
+  "expected": "ask"
+ },
+ {
+  "group": "Terraform・CDK など（確かめる）",
+  "command": "cdk deploy --all",
+  "expected": "ask"
+ },
+ {
+  "group": "Terraform・CDK など（確かめる）",
+  "command": "cdk destroy",
+  "expected": "ask"
+ },
+ {
+  "group": "Terraform・CDK など（確かめる）",
+  "command": "sam deploy",
+  "expected": "ask"
+ },
+ {
+  "group": "Terraform・CDK など（確かめる）",
+  "command": "pulumi up --yes",
+  "expected": "ask"
+ },
+ {
+  "group": "Terraform・CDK など（確かめる）",
+  "command": "npx cdk deploy",
+  "expected": "ask"
+ },
+ {
+  "group": "使うリージョン（確かめる）",
+  "command": "aws ec2 run-instances --image-id ami-0example --instance-type t3.micro --region eu-west-1",
+  "expected": "ask"
+ },
+ {
+  "group": "使うリージョン（確かめる）",
+  "command": "aws ec2 run-instances --image-id ami-0example --instance-type t3.micro",
+  "expected": "ask"
+ },
+ {
+  "group": "使うリージョン（確かめる）",
+  "command": "aws s3 mb s3://example-dev-bucket-2 --region sa-east-1",
+  "expected": "ask"
+ },
+ {
+  "group": "使うリージョン（確かめる）",
+  "command": "aws ec2 run-instances --image-id ami-0example --instance-type t3.micro",
+  "expected": "pass",
+  "env": {
+   "AWS_PROFILE": "example-dev",
+   "AWS_REGION": "us-east-1"
+  }
+ },
+ {
+  "group": "使うリージョン（確かめる）",
+  "command": "aws iam create-service-linked-role --aws-service-name rds.amazonaws.com",
+  "expected": "ask"
+ },
+ {
+  "group": "Codex（確かめる代わりに止める）",
+  "command": "aws ec2 terminate-instances --instance-ids i-0example",
+  "expected": "deny",
+  "codex": true
+ },
+ {
+  "group": "Codex（確かめる代わりに止める）",
+  "command": "aws ec2 describe-instances",
+  "expected": "pass",
+  "codex": true
+ },
+ {
+  "group": "Codex（確かめる代わりに止める）",
+  "command": "aws cloudtrail stop-logging --name example-trail",
+  "expected": "deny",
+  "codex": true
+ }
+]
