@@ -1,0 +1,199 @@
+{
+ "Version": "2012-10-17",
+ "Statement": [
+  {
+   "Sid": "AllowUpToIdentityPolicies",
+   "Effect": "Allow",
+   "Action": "*",
+   "Resource": "*"
+  },
+  {
+   "Sid": "DenyLongTermCredentialsAndUsers",
+   "Effect": "Deny",
+   "Action": [
+    "iam:CreateUser",
+    "iam:CreateAccessKey",
+    "iam:UpdateAccessKey",
+    "iam:CreateLoginProfile",
+    "iam:UpdateLoginProfile",
+    "iam:CreateServiceSpecificCredential",
+    "iam:UploadSSHPublicKey",
+    "iam:AddUserToGroup",
+    "iam:CreateSAMLProvider",
+    "iam:UpdateSAMLProvider",
+    "iam:CreateVirtualMFADevice"
+   ],
+   "Resource": "*"
+  },
+  {
+   "Sid": "DenyRemovingBoundary",
+   "Effect": "Deny",
+   "Action": [
+    "iam:DeleteRolePermissionsBoundary",
+    "iam:DeleteUserPermissionsBoundary"
+   ],
+   "Resource": "*"
+  },
+  {
+   "Sid": "DenyRoleChangesWithoutThisBoundary",
+   "Effect": "Deny",
+   "Action": [
+    "iam:CreateRole",
+    "iam:PutRolePermissionsBoundary",
+    "iam:AttachRolePolicy",
+    "iam:DetachRolePolicy",
+    "iam:PutRolePolicy",
+    "iam:DeleteRolePolicy"
+   ],
+   "Resource": "*",
+   "Condition": {
+    "StringNotEquals": {
+     "iam:PermissionsBoundary": "arn:aws:iam::${aws:PrincipalAccount}:policy/ai-agent-boundary-dev"
+    }
+   }
+  },
+  {
+   "Sid": "DenyAdminManagedPolicies",
+   "Effect": "Deny",
+   "Action": [
+    "iam:AttachRolePolicy",
+    "iam:AttachUserPolicy",
+    "iam:AttachGroupPolicy"
+   ],
+   "Resource": "*",
+   "Condition": {
+    "ArnLike": {
+     "iam:PolicyARN": [
+      "arn:aws:iam::aws:policy/AdministratorAccess",
+      "arn:aws:iam::aws:policy/IAMFullAccess",
+      "arn:aws:iam::aws:policy/PowerUserAccess",
+      "arn:aws:iam::aws:policy/AWSOrganizationsFullAccess"
+     ]
+    }
+   }
+  },
+  {
+   "Sid": "DenyChangingAiRolesAndBoundaries",
+   "Effect": "Deny",
+   "Action": [
+    "iam:UpdateAssumeRolePolicy",
+    "iam:AttachRolePolicy",
+    "iam:DetachRolePolicy",
+    "iam:PutRolePolicy",
+    "iam:DeleteRolePolicy",
+    "iam:DeleteRole",
+    "iam:UpdateRole",
+    "iam:TagRole",
+    "iam:UntagRole"
+   ],
+   "Resource": "arn:aws:iam::*:role/ai-agent-*"
+  },
+  {
+   "Sid": "DenyChangingBoundaryPolicies",
+   "Effect": "Deny",
+   "Action": [
+    "iam:CreatePolicyVersion",
+    "iam:DeletePolicy",
+    "iam:DeletePolicyVersion",
+    "iam:SetDefaultPolicyVersion",
+    "iam:TagPolicy",
+    "iam:UntagPolicy"
+   ],
+   "Resource": "arn:aws:iam::*:policy/ai-agent-boundary-*"
+  },
+  {
+   "Sid": "DenyStoppingAuditAndDetection",
+   "Effect": "Deny",
+   "Action": [
+    "cloudtrail:StopLogging",
+    "cloudtrail:DeleteTrail",
+    "cloudtrail:UpdateTrail",
+    "cloudtrail:PutEventSelectors",
+    "cloudtrail:DeleteEventDataStore",
+    "cloudtrail:StopEventDataStoreIngestion",
+    "guardduty:DeleteDetector",
+    "guardduty:UpdateDetector",
+    "guardduty:DisassociateFromMasterAccount",
+    "guardduty:DisassociateFromAdministratorAccount",
+    "guardduty:StopMonitoringMembers",
+    "guardduty:DeletePublishingDestination",
+    "guardduty:CreateFilter",
+    "guardduty:UpdateFilter",
+    "guardduty:ArchiveFindings",
+    "config:StopConfigurationRecorder",
+    "config:DeleteConfigurationRecorder",
+    "config:DeleteDeliveryChannel",
+    "config:PutConfigurationRecorder",
+    "securityhub:DisableSecurityHub",
+    "securityhub:DisassociateFromAdministratorAccount",
+    "securityhub:DisassociateFromMasterAccount",
+    "securityhub:BatchDisableStandards",
+    "access-analyzer:DeleteAnalyzer",
+    "access-analyzer:CreateArchiveRule",
+    "macie2:DisableMacie",
+    "ec2:DeleteFlowLogs",
+    "ec2:DisableEbsEncryptionByDefault",
+    "organizations:LeaveOrganization"
+   ],
+   "Resource": "*"
+  },
+  {
+   "Sid": "DenyRemovingPublicAccessBlocks",
+   "Effect": "Deny",
+   "Action": [
+    "s3:PutAccountPublicAccessBlock",
+    "ec2:DisableImageBlockPublicAccess",
+    "ec2:DisableSnapshotBlockPublicAccess"
+   ],
+   "Resource": "*"
+  },
+  {
+   "Sid": "DenyAccountAndRegionSettings",
+   "Effect": "Deny",
+   "Action": [
+    "account:EnableRegion",
+    "account:DisableRegion",
+    "account:PutAlternateContact",
+    "account:DeleteAlternateContact",
+    "account:PutContactInformation"
+   ],
+   "Resource": "*"
+  },
+  {
+   "Sid": "DenyOutsideApprovedRegions",
+   "Effect": "Deny",
+   "NotAction": [
+    "iam:*",
+    "sts:*",
+    "organizations:*",
+    "account:*",
+    "cloudfront:*",
+    "route53:*",
+    "route53domains:*",
+    "budgets:*",
+    "ce:*",
+    "cur:*",
+    "health:*",
+    "support:*",
+    "pricing:*",
+    "waf:*",
+    "globalaccelerator:*",
+    "shield:*",
+    "sso:*",
+    "trustedadvisor:*",
+    "s3:ListAllMyBuckets",
+    "s3:GetAccountPublicAccessBlock",
+    "s3:CreateMultiRegionAccessPoint"
+   ],
+   "Resource": "*",
+   "Condition": {
+    "StringNotEquals": {
+     "aws:RequestedRegion": [
+      "ap-northeast-1",
+      "us-east-1"
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,111 @@
+{
+ "Version": "2012-10-17",
+ "Statement": [
+  {
+   "Sid": "DenyAiAgentLongTermCredentialsAndUsers",
+   "Effect": "Deny",
+   "Action": [
+    "iam:CreateUser",
+    "iam:CreateAccessKey",
+    "iam:UpdateAccessKey",
+    "iam:CreateLoginProfile",
+    "iam:UpdateLoginProfile",
+    "iam:CreateServiceSpecificCredential",
+    "iam:UploadSSHPublicKey",
+    "iam:CreateSAMLProvider",
+    "iam:UpdateSAMLProvider"
+   ],
+   "Resource": "*",
+   "Condition": {
+    "ArnLike": {
+     "aws:PrincipalArn": "arn:aws:iam::*:role/ai-agent-*"
+    }
+   }
+  },
+  {
+   "Sid": "DenyAiAgentRemovingBoundaries",
+   "Effect": "Deny",
+   "Action": [
+    "iam:DeleteRolePermissionsBoundary",
+    "iam:DeleteUserPermissionsBoundary"
+   ],
+   "Resource": "*",
+   "Condition": {
+    "ArnLike": {
+     "aws:PrincipalArn": "arn:aws:iam::*:role/ai-agent-*"
+    }
+   }
+  },
+  {
+   "Sid": "DenyAiAgentStoppingAuditAndDetection",
+   "Effect": "Deny",
+   "Action": [
+    "cloudtrail:StopLogging",
+    "cloudtrail:DeleteTrail",
+    "cloudtrail:UpdateTrail",
+    "cloudtrail:PutEventSelectors",
+    "guardduty:DeleteDetector",
+    "guardduty:UpdateDetector",
+    "guardduty:DisassociateFromAdministratorAccount",
+    "guardduty:CreateFilter",
+    "guardduty:UpdateFilter",
+    "config:StopConfigurationRecorder",
+    "config:DeleteConfigurationRecorder",
+    "config:DeleteDeliveryChannel",
+    "securityhub:DisableSecurityHub",
+    "securityhub:DisassociateFromAdministratorAccount",
+    "securityhub:BatchDisableStandards",
+    "access-analyzer:DeleteAnalyzer",
+    "macie2:DisableMacie",
+    "ec2:DeleteFlowLogs",
+    "ec2:DisableEbsEncryptionByDefault",
+    "s3:PutAccountPublicAccessBlock",
+    "ec2:DisableImageBlockPublicAccess",
+    "ec2:DisableSnapshotBlockPublicAccess",
+    "organizations:LeaveOrganization",
+    "account:EnableRegion",
+    "account:DisableRegion"
+   ],
+   "Resource": "*",
+   "Condition": {
+    "ArnLike": {
+     "aws:PrincipalArn": "arn:aws:iam::*:role/ai-agent-*"
+    }
+   }
+  },
+  {
+   "Sid": "DenyAiAgentOutsideApprovedRegions",
+   "Effect": "Deny",
+   "NotAction": [
+    "iam:*",
+    "sts:*",
+    "organizations:*",
+    "account:*",
+    "cloudfront:*",
+    "route53:*",
+    "budgets:*",
+    "ce:*",
+    "health:*",
+    "support:*",
+    "pricing:*",
+    "waf:*",
+    "globalaccelerator:*",
+    "sso:*",
+    "s3:ListAllMyBuckets",
+    "s3:GetAccountPublicAccessBlock"
+   ],
+   "Resource": "*",
+   "Condition": {
+    "StringNotEquals": {
+     "aws:RequestedRegion": [
+      "ap-northeast-1",
+      "us-east-1"
+     ]
+    },
+    "ArnLike": {
+     "aws:PrincipalArn": "arn:aws:iam::*:role/ai-agent-*"
+    }
+   }
+  }
+ ]
+}
