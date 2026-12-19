@@ -569,7 +569,7 @@ def judge_command(cmd, ctx, depth=0):
         v.add(ASK, f"{CONFIG_NAME}（本番と検証の表）を書き換える。本番の見分けが変わるので本人が確かめる")
 
     compound = len(pipelines) > 1 or "\n" in cmd.strip()
-    subst = bool(re.search(r"\$\(|`|<\(|>\(", cmd))
+    subst = has_substitution(cmd)
     if aws_related and compound:
         v.add(ASK, "1行に複数のコマンドを並べていて、AWS に何をするか見分けにくい。1つずつ打つ")
     if aws_related and subst:
@@ -634,6 +634,27 @@ def judge_command(cmd, ctx, depth=0):
             if unsafe:
                 v.add(ASK, f"aws の出力を {', '.join(unsafe)} に渡していて、何をするか見分けにくい")
     return v
+
+
+def has_substitution(cmd):
+    """シングルクォートの外にある $(...)・バッククォート・<(...)・>(...) を探す。
+    --query の JMESPath がシングルクォートの中で使うバッククォートは置き換えではない。"""
+    single = double = False
+    i = 0
+    while i < len(cmd):
+        ch = cmd[i]
+        if ch == "\\" and not single:
+            i += 2
+            continue
+        if ch == "'" and not double:
+            single = not single
+        elif ch == '"' and not single:
+            double = not double
+        elif not single:
+            if ch == "`" or cmd.startswith("$(", i) or (not double and (cmd.startswith("<(", i) or cmd.startswith(">(", i))):
+                return True
+        i += 1
+    return False
 
 
 def _shell_c_arg(words):

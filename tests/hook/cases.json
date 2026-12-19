@@ -131,6 +131,11 @@
  },
  {
   "group": "読み取り（通す）",
+  "command": "aws ec2 describe-instances --query 'Reservations[].Instances[].[InstanceId,Tags[?Key==`Name`]|[0].Value]' --output table",
+  "expected": "pass"
+ },
+ {
+  "group": "読み取り（通す）",
   "command": "echo hello && ls",
   "expected": "pass"
  },
@@ -1122,5 +1127,10 @@
   "command": "aws cloudtrail stop-logging --name example-trail",
   "expected": "deny",
   "codex": true
+ },
+ {
+  "group": "見分けにくい形（確かめる）",
+  "command": "aws ec2 describe-instances --query \"Reservations[?Tags[?Value==`$(whoami)`]]\"",
+  "expected": "ask"
  }
 ]
