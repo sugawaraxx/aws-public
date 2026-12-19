@@ -1,0 +1,18 @@
+$ which -a aws; which -a gh
+<試し用フォルダ>/bin/aws
+<試し用フォルダ>/bin/gh
+$ claude --version
+2.1.348 (Claude Code)
+$ claude plugin details aws-public
+AWS の事故を防ぐ Skill 集と見張り (aws-public) 0.17.0
+  Source: aws-public@sugawaraxx-aws-public
+
+Component inventory
+  Skills (13)  aws-account-guard, aws-alerts-starter, aws-backup-check, aws-bill-spike, aws-change-log, aws-cleanup, aws-cost-guard, aws-data-placement, aws-deploy-check, aws-destructive-guard, aws-exposure-guard, aws-github-oidc, aws-key-leak
+  Agents (0)
+  Hooks (1)  PreToolUse  (harness-only — no model context cost)
+  MCP servers (0)
+  LSP servers (0)
+
+Projected token cost
+  Always-on:   ~5,404 tok   added to every session
