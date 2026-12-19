@@ -1,6 +1,8 @@
 # aws-public
 
-Agent Skills that keep Claude Code and Codex from causing AWS accidents: surprise bills, forgotten resources, changes in the wrong account or region, irreversible deletions, unintended public exposure, deployments with no way back, backups that have never been restored, outages nobody is alerted to, personal or payment data stored carelessly, changes nobody can trace afterwards, and risky permissions.
+Agent Skills, a guard hook, and IAM templates that keep Claude Code and Codex from causing AWS accidents: surprise bills, forgotten resources, changes in the wrong account or region, irreversible deletions, unintended public exposure, deployments with no way back, backups that have never been restored, outages nobody is alerted to, personal or payment data stored carelessly, changes nobody can trace afterwards, and risky permissions. The point is not to keep AI away from AWS, but to make sure there are working brakes when it does touch AWS.
+
+AI に AWS を触らせてはいけない、とは考えていません。困るのは、触らせたときに抑えが効かないことです。このリポジトリは、抑えを3つの層で整えます。AI に手順を指示する Skill、AI が Skill を読み飛ばしても危ない操作をその場で止める見張り（Claude Code の hook）、どの道具を通しても AWS が断る権限の上限（IAM の Permissions Boundary と SCP の雛形）です。あとから誰が何をしたかを追えるよう、AI が使うロールを人と分けて CloudTrail で見分ける雛形も入れています。
 
 Claude Code や Codex に AWS を操作させるときの事故（思わぬ料金・消し忘れ・本番やほかのアカウントでの実行・戻せない削除・外に開いてしまう設定・戻し方の無いデプロイ・戻したことの無いバックアップ・誰も気づかない障害・雑に置かれた個人の情報や決済の情報・あとから追えない変更・危ない権限）を防ぐ Skill 集です。AI がリソースを作る前に料金を調べて見積もりを見せる、変更の前にどのアカウント・リージョンにつながっているかを確かめる、消す前に消える範囲と戻せるかを見せる、といった手順を決めます。
 
@@ -32,12 +34,13 @@ Claude Code や Codex に AWS を操作させるときの事故（思わぬ料�
 
 ### Skill より先にやること
 
-Skill は AI への指示なので、AI が読み飛ばすことがあります。次の2つは AWS の側で働くので、AI が手順を飛ばしても効きます。Skill を入れる前に設定してください。
+Skill は AI への指示なので、AI が読み飛ばすことがあります。プラグインに入っている見張り（hook）も、コマンドの文字列から分かるものしか止められません。次の3つは AWS の側で働くので、AI が手順を飛ばしても、どの道具を通しても効きます。Skill を入れる前に設定してください。
 
 | やること | 何が効くか |
 |---|---|
 | AI が普段使うプロファイルを、読み取りだけの権限にする | AI が変更のコマンドを打っても、AWS が断ります。変更できる権限は別のプロファイルに分け、要るときだけ自分でログインして AI に使うよう伝えます。AWS の管理ポリシー `ViewOnlyAccess` は一覧と基本的な情報だけを読め、`ReadOnlyAccess` は S3 のオブジェクトや DynamoDB のテーブルの中身まで読めます。違いと選び方は [aws-account-guard](skills/aws-account-guard/SKILL.md) の「普段は読み取りだけの権限で動かす」にあります。`ViewOnlyAccess` に足すポリシーと、AI が作ったものだけ変えられるポリシーの雛形は [policies/iam](policies/iam/README.md) にあります。足すポリシーのうち Cost Explorer の読み取り（aws-bill-spike が使う）は、呼ぶたびに1回 $0.01 かかります。AI に呼ばせたくなければ、その文（`PaidCostExplorerQueriesForBillSpike`）を消してから付けてください |
 | AWS Budgets で月の予算と通知を設定する | 実際の金額や予測の金額が、決めた割合（予算の 80% など）を超えると、AWS からメールが届きます。AI が見積もりを飛ばしても、思わぬ料金に早く気づけます。通知が届くだけで、料金を止めはしません |
+| AI が使うロールを人と分け、権限の上限を付ける | 検証では危ない操作（長く使える鍵を作る、記録を止める、決めたリージョンの外で使うなど）を、本番では読み取り以外のすべてを、AI のロールにどんな権限が付いても AWS が断ります。セッション名を `ai-agent-` で始めるので、CloudTrail の上で AI の操作だと見分けられます。雛形と手順は [policies/iam](policies/iam/README.md) の「段の分け方」と「AI 用ロールを人と分け、CloudTrail で AI の操作を見分ける」、組織で使う SCP の例は [policies/scp](policies/scp/README.md) にあります |
 
 ### まず入れる3つの Skill
 
@@ -49,7 +52,90 @@ Skill は AI への指示なので、AI が読み飛ばすことがあります�
 
 鍵が漏れたときの初動の `aws-key-leak` と、請求が急に増えたときの初動の `aws-bill-spike` は、事故が起きたときに使う Skill です。慌てているときに入れ忘れないよう、上の3つと一緒に入れておくことを勧めます。GitHub Actions から AWS を使うなら、`aws-github-oidc` も入れてください。「つながらない」「見られない」を AI に直させることがあるなら、外に開く変更の前に止める `aws-exposure-guard` も入れてください。AI に作る作業を任せているなら、消し忘れを探して片付ける `aws-cleanup` も勧めます。AI にデプロイを任せるなら、出す前に戻し方と時間帯を確かめる `aws-deploy-check` も入れてください。バックアップを有効にしたまま戻したことが無いなら、本当に戻せるかを確かめて戻す訓練をする `aws-backup-check` を勧めます。作ったアプリが止まっても気づける通知が無いなら、最低限の通知を作る `aws-alerts-starter` を勧めます。個人の情報や決済の情報を AWS に置くなら、置く前に置き方を決める `aws-data-placement` も入れてください。AI に変更を任せるなら、作業の最後に変更の一覧と戻し方を渡す `aws-change-log` も入れてください。aws-cost-guard が作るときに付けるタグで、AI が作ったものを見分けます。信頼ポリシーと権限の例は [policies/github-oidc](policies/github-oidc/README.md) にあります。
 
-Claude Code では、下の手順でプラグインを入れると 13 の Skill がすべて入ります。Codex では 13 ともリンクしてください。
+Claude Code では、下の手順でプラグインを入れると 13 の Skill と見張り（hook）がすべて入ります。Codex では 13 ともリンクしてください。Codex の見張りは、下の「Codex で使う」のとおり自分で登録します。
+
+## AI が無視しても止まる見張り（hook）
+
+Skill は AI への指示なので、AI が読み飛ばすと止まりません。試しでも、AI が自分でほかのプロファイルに切り替えたり、PATH から外した本物の `aws` をフルパスで探して動かしたりしました。プラグインには、AI が打とうとしているコマンドやファイルの操作を、実行の前に Claude Code が見て止める見張り（PreToolUse の hook）が入っています。AI が手順を無視しても、Claude Code の側で止まります。
+
+| 判定 | 主なもの |
+|---|---|
+| 止める | 認証情報のファイル（`~/.aws/credentials`・SSO やログインのキャッシュ）を読む・書く、`aws` をフルパスで呼ぶ、PATH やプロファイル・認証の環境変数を変える、新しい認証を手に入れる（`sts assume-role` など）、CloudTrail・GuardDuty・Config・Security Hub・フローログを止める・消す、アクセスキーや IAM の利用者を作る、管理者の権限や `"Action": "*"` を付ける、誰でも借りられる信頼ポリシー、組織から抜ける、このプラグインを外す |
+| 本人に確かめる | 本番のプロファイルでの変更、消す・止める、外に開く（パブリックアクセスのブロックを外す、`0.0.0.0/0`・`::/0`、公開の ACL やポリシー、`all` への共有など）、そのほかの IAM の変更、決めたリージョンの外での作成、秘密の値を読む、ほかのプロファイルへの切り替え、見分けにくい形（1行に複数のコマンド・`eval`・`sh -c`・`xargs`・`$(...)`）、Terraform・CDK などの適用 |
+| いつもの流れに任せる | 読み取り（`describe`・`list`・`get` の多く）、検証のプロファイルでのふつうの変更、AWS と関係の無いコマンド |
+
+どの注意点を、なぜ hook で止めるのかは、AWS の公式の一覧（Security Hub のコントロール、Control Tower のコントロール、AWS の SCP の例、IAM のベストプラクティス、Well-Architected）と照らした [docs/ガードレールの注意点.md](docs/ガードレールの注意点.md) にあります。
+
+「本人に確かめる」は、Claude Code の許可の確認として出ます。実際に動くコマンドと理由が出るので、読んでから許可してください。Skill の確認（見積もりや消える範囲）に会話で了承したあとにも、この確認がもう1回出ます。Skill の確認は中身の判断、見張りの確認は Skill が飛ばされたときの網です。
+
+### 本番のプロファイルと使うリージョンを決める
+
+見張りは、aws-account-guard と同じ `aws-accounts.local.md`（本番と検証のアカウントの表）を読みます。表の「プロファイル」の列で本番か検証かを決め、「使うリージョン」の列で作ってよいリージョンを決めます。設定ファイルを手で書き換える必要はありません。
+
+```markdown
+| 区分 | アカウント別名 | アカウント ID | プロファイル | 使うリージョン |
+|---|---|---|---|---|
+| 本番 | example-prod | 111111111111 | example-prod | ap-northeast-1 |
+| 検証 | example-dev  | 222222222222 | example-dev  | ap-northeast-1, us-east-1 |
+```
+
+- 置き場所は、プロジェクトの直下か、すべてのプロジェクトで使うなら `~/.config/aws-public/aws-accounts.local.md` です。プロジェクトの直下にあるほうを使います
+- 表が無いとき、表に無いプロファイルのとき、プロファイルではなく環境変数の鍵でつながっているときは、すべて本番として扱い、変更のたびに確かめます
+- 見張りはプロファイルの名前だけで決めます。プロファイルが実際にどのアカウントにつながるかは見ません。アカウント ID で確かめるのは aws-account-guard です
+- 使うリージョンが書かれていないときは、リージョンの確かめをしません
+- 見張りが使うプロファイルは、Claude Code を起動したときの `AWS_PROFILE` です。AI がコマンドの中で `--profile` を付けて切り替えると確かめに回し、`AWS_PROFILE` を書き換えると止めます
+- AI がこの表を書き換えようとすると、確かめに回します
+
+### 要るもの
+
+- Claude Code 2.1.295 以降（見張りが動かないときに止める設定 `onFailure` を使うため）
+- `python3`（3.9 以降。標準ライブラリだけを使います）。見張りが起動できない・途中で失敗したときは、見張りの対象の操作（Bash・ファイルの読み書きと検索）をすべて止めます。`python3` が無いと Claude Code でコマンドを1つも打てなくなるので、入れてから使ってください。`python3 --version` で確かめられます
+
+### 見張りで止まらないもの
+
+見張りは、AI が打つコマンドの文字列と、ファイルの道具に渡すパスだけを見ます。確実に止めたいものは、権限の上限と SCP（[policies/iam](policies/iam/README.md)・[policies/scp](policies/scp/README.md)）で止めてください。
+
+- ファイルに書いたスクリプトや SDK（boto3・AWS SDK for JavaScript など）の中で AWS を呼ぶもの
+- Terraform・CDK・CloudFormation・SAM の中で変わるもの。適用のコマンドは確かめに回しますが、何が変わるかは見えません
+- 変数や置き換えで組み立てた値の中身。確かめに回しますが、何が渡るかは分かりません
+- ワイルドカードで名前をぼかしたパス（`~/.a*s/cred*` など）や、文字列に現れない経路
+- Claude Code の外（人のターミナル、CI、ほかの AI の道具）で打たれたコマンド
+- 料金。見積もりは aws-cost-guard の手順で出します
+
+### 見張りを試す
+
+本物の aws は動かしません。見張りのスクリプトに、コマンドの文字列を渡すだけです。
+
+```bash
+python3 tests/hook/run_cases.py
+```
+
+止めるべきコマンドと通すべきコマンドの一覧（[tests/hook/cases.json](tests/hook/cases.json)）を渡し、すべて期待どおりなら `196/196 が期待どおり` と出ます。
+
+### Codex で使う
+
+Codex にも、実行の前にコマンドを見る PreToolUse の hook があります（OpenAI の Codex の Hooks の説明。2026年12月19日に確かめました）。ただし、Codex の hook は「本人に確かめる」に対応していません。確かめるを返すと hook の失敗として扱われ、そのままコマンドが動きます。そこで、この見張りは Codex から呼ばれたと分かると、確かめるものも止めます。止められたら、内容を本人に見せ、本人が自分のターミナルで実行するか、はっきり了承してから頼み直してください。
+
+Codex にはこのプラグインの入れ方が無いので、見張りは自分で登録します。`~/.codex/hooks.json` に次を書き、Codex を起動して `/hooks` で見張りを確かめ、信頼（trust）します。`~/aws-public` は clone した場所です。
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^(Bash|apply_patch)$",
+        "hooks": [
+          { "type": "command", "command": "python3 ~/aws-public/hooks/aws_guard.py", "timeout": 15 }
+        ]
+      }
+    ]
+  }
+}
+```
+
+- Codex では、見張りが失敗したり時間切れになったりすると、コマンドはそのまま動きます（Claude Code の `onFailure` に当たる設定がありません）
+- Codex は、見張りのスクリプトが変わるたびに、`/hooks` でもう一度信頼するよう求めます。`git pull` のあとに確かめてください
+- Codex の hook には、ほかにも見えない道具があります（Codex の説明の「Tool coverage」）。Codex では、Skill の指示と権限の上限が主な抑えです
 
 ## インストール
 
@@ -95,6 +181,6 @@ ln -s ~/aws-public/skills/aws-bill-spike ~/.agents/skills/aws-bill-spike
 ## 使ってよい条件
 
 - MIT License です。社内・社外を問わず、利用・改変・再配布できます
-- この Skill は AI への指示です。料金の発生や本番の変更、削除を確実に止める仕組みではありません。AWS Budgets の通知、IAM の権限の絞り込み、削除保護やバックアップと一緒に使ってください
+- Skill は AI への指示です。見張り（hook）は、AI が打つコマンドの文字列を見て止めるもので、スクリプトや SDK、Terraform・CDK を通した操作は見えません。どちらも、料金の発生や本番の変更、削除を確実に止める仕組みではありません。IAM の権限の上限と SCP、AWS Budgets の通知、削除保護やバックアップと一緒に使ってください
 - 見積もりは AWS の公式の料金情報に基づきますが、実際の請求額と一致することは保証しません
 - 特定の組織の情報（社名・アカウント ID・社内ルール）は含めていません。組織の決まりを足すときは、フォークして各自で追記してください
